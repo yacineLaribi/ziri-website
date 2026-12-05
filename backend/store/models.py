@@ -36,6 +36,7 @@ class Product(models.Model):
     badge = models.CharField(max_length=30, blank=True)
     image = models.CharField(max_length=500, blank=True)
     images = models.JSONField(default=list, blank=True)
+    spec_images = models.JSONField(default=dict, blank=True)
     # Example: {"Size": ["30", "32", "34"], "Fit": ["Relaxed"]}
     specifications = models.JSONField(default=dict, blank=True)
     is_featured = models.BooleanField(default=False)
@@ -75,6 +76,7 @@ class Order(models.Model):
     address = models.TextField()
     city = models.CharField(max_length=120)
     wilaya = models.CharField(max_length=120, blank=True)
+    shipping_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")
     created_at = models.DateTimeField(auto_now_add=True)

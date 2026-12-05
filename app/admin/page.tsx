@@ -77,6 +77,7 @@ export default function AdminPage() {
     images: [] as string[],
     description: "",
     is_featured: false,
+    spec_images: {} as Record<string, string>,
     specifications: {} as Record<string, string[]>,
   })
   const [imageUrlInput, setImageUrlInput] = useState("")
@@ -211,6 +212,7 @@ export default function AdminPage() {
       images: [],
       description: "",
       is_featured: false,
+      spec_images: {},
       specifications: {},
     })
     setProdModalOpen(true)
@@ -230,6 +232,7 @@ export default function AdminPage() {
       images: prod.images?.length ? prod.images : prod.image ? [prod.image] : [],
       description: prod.description || "",
       is_featured: prod.is_featured,
+      spec_images: prod.spec_images || {},
       specifications: prod.specifications || {},
     })
     setProdModalOpen(true)
@@ -1089,6 +1092,16 @@ export default function AdminPage() {
               </div>
 
               <div className="space-y-2.5">
+                <label className="block text-xs uppercase text-[#dabf8f] mb-1">
+                  Description (HTML or Markdown supported)
+                </label>
+                <textarea
+                  rows={4}
+                  value={prodForm.description}
+                  onChange={(e) => setProdForm({ ...prodForm, description: e.target.value })}
+                  placeholder="Write product details in plain text, Markdown (**bold**, - list), or HTML (<p>...</p>)"
+                  className="w-full bg-[#0d0b09] border border-[#d8b36a]/30 rounded-xl px-3 py-2 text-sm mb-3"
+                />
                 <label className="block text-xs uppercase text-[#dabf8f]">
                   Product Images (Paste Link or Upload File)
                 </label>
@@ -1202,6 +1215,52 @@ export default function AdminPage() {
                           )
                         })}
                       </div>
+                      {(prodForm.specifications[spec.name] || []).length > 0 && (
+                        <div className="mt-2 space-y-1.5 pl-2 border-l border-[#d8b36a]/25">
+                          {(prodForm.specifications[spec.name] || []).map((opt) => {
+                            const key = `${spec.name}:${opt}`
+                            const val = prodForm.spec_images[key] || prodForm.spec_images[opt] || ""
+                            return (
+                              <div key={key} className="flex items-center gap-2 text-xs">
+                                <span className="text-[#dabf8f] w-20 truncate">{opt} img:</span>
+                                <input
+                                  value={val}
+                                  onChange={(e) =>
+                                    setProdForm({
+                                      ...prodForm,
+                                      spec_images: { ...prodForm.spec_images, [key]: e.target.value },
+                                    })
+                                  }
+                                  placeholder="Optional image URL for this option"
+                                  className="flex-1 bg-[#17120f] border border-[#d8b36a]/25 rounded-lg px-2 py-1 text-xs"
+                                />
+                                <label className="px-2 py-1 rounded-lg bg-[#d8b36a]/15 text-[#d8b36a] cursor-pointer hover:bg-[#d8b36a]/25">
+                                  Upload
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={async (e) => {
+                                      const f = e.target.files?.[0]
+                                      if (!f) return
+                                      try {
+                                        const url = await uploadProductImage(f)
+                                        setProdForm((prev) => ({
+                                          ...prev,
+                                          spec_images: { ...prev.spec_images, [key]: url },
+                                        }))
+                                        showToast(`Image set for ${opt}`)
+                                      } catch {
+                                        showToast("Upload failed")
+                                      }
+                                    }}
+                                  />
+                                </label>
+                              </div>
+                            )
+                          })}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>

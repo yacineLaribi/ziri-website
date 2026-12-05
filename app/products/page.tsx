@@ -41,23 +41,19 @@ export default function ProductsPage() {
 
   return (
     <div className="min-h-screen bg-[#0d0b09] bg-[radial-gradient(ellipse_at_top,_rgba(216,179,106,0.14),_transparent_55%)] text-[#f7f1e7]">
-      <header className="border-b border-[#d8b36a]/20 px-6 py-4 flex items-center justify-between max-w-6xl mx-auto">
-        <Link href="/" className="flex items-center gap-3">
-          <img src="/logo.png" alt="Ziri logo" className="h-10 w-auto" />
-          <div>
-            <span className="font-serif text-xl tracking-wider block leading-none">ZIRI</span>
-            <span className="text-[10px] uppercase tracking-[0.18em] text-[#dabf8f]">
-              Born under the Algerian moon
-            </span>
-          </div>
-        </Link>
-        <div className="flex items-center gap-4 text-sm">
-          <Link href="/admin" className="text-[#dabf8f] hover:text-[#d8b36a]">
-            Admin
+      <header className="sticky top-0 z-30 border-b border-[#d8b36a]/20 bg-[#0d0b09]/80 backdrop-blur">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between">
+          {/* The wordmark is already inside logo.png, so no duplicate text next to it */}
+          <Link href="/" aria-label="Ziri home" className="flex items-center">
+            <img
+              src="/logo.png"
+              alt="Ziri"
+              className="h-20 md:h-24 w-auto object-contain -my-3"
+            />
           </Link>
           <Link
             href="/cart"
-            className="flex items-center gap-2 px-4 py-2 rounded-xl border border-[#d8b36a]/30 text-[#d8b36a] hover:bg-[#d8b36a]/10"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl border border-[#d8b36a]/30 text-sm text-[#d8b36a] hover:bg-[#d8b36a]/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d8b36a]"
           >
             <ShoppingBag className="w-4 h-4" />
             Cart
@@ -65,33 +61,36 @@ export default function ProductsPage() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-6 py-10 space-y-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 md:py-12 space-y-8">
+        <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <span className="text-xs uppercase tracking-[0.22em] text-[#dabf8f]">
-              The Collection
-            </span>
-            <h1 className="font-serif text-4xl mt-1">All Pieces</h1>
+            <p className="font-serif italic text-[#dabf8f] text-lg">Born under the Algerian moon</p>
+            <h1 className="font-serif text-4xl md:text-5xl mt-1">All pieces</h1>
+            {!loading && (
+              <p className="text-sm text-[#dabf8f]/70 mt-2">
+                {filtered.length} {filtered.length === 1 ? "piece" : "pieces"}
+              </p>
+            )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative">
+          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+            <div className="relative w-full sm:w-64">
               <Search className="w-4 h-4 text-[#dabf8f] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="Search pieces..."
+                placeholder="Search pieces"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="bg-[#17120f] border border-[#d8b36a]/30 rounded-xl pl-9 pr-4 py-2 text-sm focus:outline-none focus:border-[#d8b36a]"
+                className="w-full bg-[#17120f] border border-[#d8b36a]/30 rounded-xl pl-9 pr-4 py-2.5 text-sm placeholder:text-[#dabf8f]/50 focus:outline-none focus:border-[#d8b36a] focus:ring-1 focus:ring-[#d8b36a]"
               />
             </div>
 
             <select
               value={maxPrice ?? ""}
               onChange={(e) => setMaxPrice(e.target.value ? Number(e.target.value) : null)}
-              className="bg-[#17120f] border border-[#d8b36a]/30 rounded-xl px-3 py-2 text-sm text-[#f7f1e7]"
+              className="w-full sm:w-auto bg-[#17120f] border border-[#d8b36a]/30 rounded-xl px-3 py-2.5 text-sm text-[#f7f1e7] focus:outline-none focus:border-[#d8b36a] focus:ring-1 focus:ring-[#d8b36a]"
             >
-              <option value="">Any Price</option>
+              <option value="">Any price</option>
               <option value="10000">Under 10,000 DA</option>
               <option value="20000">Under 20,000 DA</option>
               <option value="30000">Under 30,000 DA</option>
@@ -99,12 +98,12 @@ export default function ProductsPage() {
           </div>
         </div>
 
-        {/* Category Filter Pills */}
-        <div className="flex flex-wrap gap-2">
+        {/* Category pills: one scrollable row on mobile, wrapping on desktop */}
+        <div className="flex gap-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 md:flex-wrap md:overflow-visible pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <button
             type="button"
             onClick={() => setSelectedCategory("all")}
-            className={`px-4 py-2 rounded-xl text-xs uppercase tracking-wider border transition ${
+            className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-sm border transition ${
               selectedCategory === "all"
                 ? "bg-[#d8b36a] text-[#120e0b] border-[#d8b36a] font-semibold"
                 : "bg-[#17120f] border-[#d8b36a]/25 text-[#dabf8f] hover:border-[#d8b36a]"
@@ -117,7 +116,7 @@ export default function ProductsPage() {
               key={cat.id}
               type="button"
               onClick={() => setSelectedCategory(cat.slug)}
-              className={`px-4 py-2 rounded-xl text-xs uppercase tracking-wider border transition ${
+              className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-sm border transition ${
                 selectedCategory === cat.slug
                   ? "bg-[#d8b36a] text-[#120e0b] border-[#d8b36a] font-semibold"
                   : "bg-[#17120f] border-[#d8b36a]/25 text-[#dabf8f] hover:border-[#d8b36a]"
@@ -129,42 +128,75 @@ export default function ProductsPage() {
         </div>
 
         {loading ? (
-          <p className="text-sm text-[#dabf8f]">Loading collection...</p>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div
+                key={i}
+                className="animate-pulse bg-[#17120f] border border-[#d8b36a]/15 rounded-2xl overflow-hidden"
+              >
+                <div className="aspect-[4/5] bg-[#d8b36a]/5" />
+                <div className="p-4 space-y-2">
+                  <div className="h-2.5 w-1/3 rounded bg-[#d8b36a]/10" />
+                  <div className="h-4 w-3/4 rounded bg-[#d8b36a]/10" />
+                  <div className="h-3 w-1/2 rounded bg-[#d8b36a]/10" />
+                </div>
+              </div>
+            ))}
+          </div>
         ) : filtered.length === 0 ? (
-          <div className="bg-[#17120f] border border-[#d8b36a]/20 rounded-2xl p-10 text-center">
-            <p className="text-sm text-[#dabf8f]">No pieces match your filter.</p>
+          <div className="bg-[#17120f] border border-[#d8b36a]/20 rounded-2xl p-10 text-center space-y-4">
+            <p className="text-sm text-[#dabf8f]">No pieces match your filters.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory("all")
+                setSearchQuery("")
+                setMaxPrice(null)
+              }}
+              className="px-4 py-2 rounded-xl border border-[#d8b36a]/40 text-sm text-[#d8b36a] hover:bg-[#d8b36a]/10 transition"
+            >
+              Clear filters
+            </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
             {filtered.map((product) => {
               const cover =
                 product.image || (product.images?.length ? product.images[0] : "/placeholder.jpg")
+              const discount =
+                product.original_price && product.original_price > product.price
+                  ? Math.round((1 - product.price / product.original_price) * 100)
+                  : null
               return (
                 <Link
                   key={product.id}
                   href={`/product/${product.slug}`}
-                  className="group bg-gradient-to-b from-[#1c1612] to-[#130f0c] border border-[#d8b36a]/25 rounded-2xl overflow-hidden hover:border-[#d8b36a] hover:-translate-y-1 hover:shadow-[0_12px_30px_-10px_rgba(216,179,106,0.22)] transition duration-300"
+                  className="group bg-[#17120f] border border-[#d8b36a]/20 rounded-2xl overflow-hidden hover:border-[#d8b36a]/70 transition duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d8b36a]"
                 >
                   <div className="aspect-[4/5] relative overflow-hidden bg-[#0d0b09]">
                     <img
                       src={cover}
                       alt={product.name}
+                      loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                     />
                     {product.badge && (
-                      <span className="absolute top-3 left-3 text-[10px] uppercase px-2.5 py-1 rounded-full bg-[#0d0b09]/85 text-[#d8b36a] border border-[#d8b36a]/40">
+                      <span className="absolute top-2.5 left-2.5 text-[11px] px-2.5 py-1 rounded-full bg-[#0d0b09]/85 text-[#d8b36a] border border-[#d8b36a]/40">
                         {product.badge}
                       </span>
                     )}
+                    {discount !== null && discount > 0 && (
+                      <span className="absolute top-2.5 right-2.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#c4302b] text-white">
+                        -{discount}%
+                      </span>
+                    )}
                   </div>
-                  <div className="p-4">
-                    <span className="text-[10px] uppercase tracking-wider text-[#dabf8f]">
-                      {product.category_name}
-                    </span>
-                    <h2 className="font-serif text-xl text-[#f7f1e7] mt-0.5 truncate">
+                  <div className="p-3 sm:p-4">
+                    <span className="text-xs text-[#dabf8f]/80">{product.category_name}</span>
+                    <h2 className="font-serif text-lg sm:text-xl text-[#f7f1e7] mt-0.5 truncate">
                       {product.name}
                     </h2>
-                    <div className="flex items-baseline gap-2 mt-1.5">
+                    <div className="flex flex-wrap items-baseline gap-x-2 mt-1.5">
                       <span className="text-sm font-semibold text-[#d8b36a]">
                         {formatDZD(product.price)}
                       </span>

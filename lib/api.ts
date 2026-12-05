@@ -32,6 +32,7 @@ export interface Product {
   badge: string
   image: string
   images: string[]
+  spec_images?: Record<string, string>
   specifications: Record<string, string[]>
   is_featured: boolean
   created_at: string

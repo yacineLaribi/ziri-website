@@ -11,6 +11,7 @@ urlpatterns = [
     path("products/<str:pk_or_slug>/", views.product_detail, name="product_detail"),
     path("orders/", views.order_list_create, name="order_list_create"),
     path("orders/<int:pk>/", views.order_detail, name="order_detail"),
+    path("shipping-rates/", views.shipping_rates, name="shipping_rates"),
     path("upload/", views.upload_image, name="upload_image"),
     path("dashboard/stats/", views.dashboard_stats, name="dashboard_stats"),
 ]

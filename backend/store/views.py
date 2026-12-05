@@ -10,6 +10,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
 from .models import Category, Order, OrderItem, Product
+from .shipping import SHIPPING_RATES
 
 
 def _json_body(request):
@@ -49,6 +50,7 @@ def _serialize_product(prod):
         "badge": prod.badge,
         "image": prod.image,
         "images": prod.images or ([prod.image] if prod.image else []),
+        "spec_images": prod.spec_images or {},
         "specifications": prod.specifications or {},
         "is_featured": prod.is_featured,
         "created_at": prod.created_at.isoformat(),
@@ -65,6 +67,7 @@ def _serialize_order(order):
         "address": order.address,
         "city": order.city,
         "wilaya": order.wilaya,
+        "shipping_fee": float(order.shipping_fee),
         "total": float(order.total),
         "status": order.status,
         "created_at": order.created_at.strftime("%b %d, %Y"),
@@ -217,6 +220,7 @@ def product_list_create(request):
         badge=data.get("badge", ""),
         image=primary_image,
         images=images_list,
+        spec_images=data.get("spec_images", {}),
         specifications=data.get("specifications", {}),
         is_featured=bool(data.get("is_featured", False)),
     )
@@ -266,6 +270,8 @@ def product_detail(request, pk_or_slug):
         prod.images = data["images"] or []
         if prod.images and not prod.image:
             prod.image = prod.images[0]
+    if "spec_images" in data:
+        prod.spec_images = data["spec_images"] or {}
     if "specifications" in data:
         prod.specifications = data["specifications"]
     if "is_featured" in data:
@@ -286,6 +292,16 @@ def order_list_create(request):
     if not items_data:
         return JsonResponse({"error": "Order must contain at least one item"}, status=400)
 
+    try:
+        wilaya_code = int(data.get("wilaya_code"))
+    except (TypeError, ValueError):
+        return JsonResponse({"error": "Invalid or missing wilaya_code"}, status=400)
+
+    if wilaya_code not in SHIPPING_RATES:
+        return JsonResponse({"error": f"Unknown wilaya_code: {wilaya_code}"}, status=400)
+
+    shipping_fee = Decimal(SHIPPING_RATES[wilaya_code])
+
     order = Order.objects.create(
         customer_name=data.get("customer_name", "Guest"),
         email=data.get("email", ""),
@@ -293,10 +309,11 @@ def order_list_create(request):
         address=data.get("address", ""),
         city=data.get("city", ""),
         wilaya=data.get("wilaya", ""),
+        shipping_fee=shipping_fee,
         status="pending",
     )
 
-    total = Decimal("0.00")
+    subtotal = Decimal("0.00")
     for item in items_data:
         qty = int(item.get("quantity", 1))
         price = Decimal(str(item.get("price", 0)))
@@ -316,9 +333,9 @@ def order_list_create(request):
             price=price,
             selected_specs=item.get("selected_specs", {}),
         )
-        total += price * qty
+        subtotal += price * qty
 
-    order.total = total
+    order.total = subtotal + shipping_fee
     order.save()
     return JsonResponse({"order": _serialize_order(order)}, status=201)
 
@@ -355,6 +372,13 @@ def upload_image(request):
     filename = fs.save(file.name, file)
     url = request.build_absolute_uri(fs.url(filename))
     return JsonResponse({"url": url}, status=201)
+
+
+@require_http_methods(["GET"])
+def shipping_rates(request):
+    resp = JsonResponse({"rates": {str(k): v for k, v in SHIPPING_RATES.items()}})
+    resp["Cache-Control"] = "public, max-age=3600"
+    return resp
 
 
 @require_http_methods(["GET"])

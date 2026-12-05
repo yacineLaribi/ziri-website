@@ -164,8 +164,8 @@ export default function HomePage() {
           <div className="hero-copy">
             <span className="eyebrow">ALGERIAN MODERN STYLE</span>
             <h1>
-              Wear the spirit of<br />
-              <span>North Africa</span>
+              Born under the<br />
+              <span>Algerian Moon</span>
             </h1>
             <p>
               Ziri blends refined Algerian craftsmanship with modern silhouettes for daily rituals, special moments, and
@@ -179,17 +179,6 @@ export default function HomePage() {
               <Link href="/products?category=clothing" className="secondary-button">
                 Explore collections
               </Link>
-            </div>
-
-            <div className="hero-metrics">
-              <div>
-                <strong>12k+</strong>
-                <span>global shoppers</span>
-              </div>
-              <div>
-                <strong>4.9/5</strong>
-                <span>community rating</span>
-              </div>
             </div>
           </div>
 

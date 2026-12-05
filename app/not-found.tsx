@@ -3,7 +3,7 @@ import Link from "next/link"
 export default function NotFound() {
   return (
     <div className="min-h-screen bg-[#0d0b09] text-[#f7f1e7] flex flex-col items-center justify-center px-6 text-center">
-      <img src="/logo.png" alt="Ziri logo" className="h-16 w-auto mb-6" />
+      <img src="/logo.png" alt="Ziri logo" className="h-32 w-auto mb-6" />
       <span className="text-xs uppercase tracking-[0.28em] text-[#dabf8f]">
         Born under the Algerian moon
       </span>
