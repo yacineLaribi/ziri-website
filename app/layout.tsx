@@ -1,6 +1,7 @@
 import type React from "react"
 import type { Metadata } from "next"
 import "./globals.css"
+import MascotClient from "@/components/MascotClient"
 
 export const metadata: Metadata = {
   title: "ZIRI | Algerian Fashion",
@@ -33,6 +34,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <MascotClient />
       <body>{children}</body>
     </html>
   )
