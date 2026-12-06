@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { formatDZD } from "@/lib/api"
 import { CartItem, getCart, removeFromCart, updateCartQuantity } from "@/lib/cart"
+import { ZiriLoader } from "@/components/ziri-loader"
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight } from "lucide-react"
 
 export default function CartPage() {
@@ -28,8 +29,9 @@ export default function CartPage() {
   const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
 
   return (
-    <div className="min-h-screen bg-[#0d0b09] bg-[radial-gradient(ellipse_at_top,_rgba(216,179,106,0.12),_transparent_55%)] text-[#f7f1e7]">
-      <header className="border-b border-[#d8b36a]/20 px-6 py-4 flex items-center justify-between max-w-6xl mx-auto">
+    <div className="min-h-screen ziri-zellij-bg text-[#f7f1e7]">
+      <header className="sticky top-0 z-40 bg-[#0d0b09]/55 backdrop-blur-md border-b border-[#d8b36a]/20">
+        <div className="px-6 py-4 flex items-center justify-between max-w-6xl mx-auto">
         <Link href="/" className="flex items-center gap-3">
           <img src="/logo.png" alt="Ziri logo" className="h-10 w-auto" />
           <span className="font-serif text-xl tracking-wider">ZIRI</span>
@@ -39,13 +41,14 @@ export default function CartPage() {
             Continue Shopping
           </Link>
         </div>
+        </div>
       </header>
 
       <main className="max-w-5xl mx-auto px-6 py-10">
         <h1 className="font-serif text-4xl mb-8">Your Cart</h1>
 
         {!loaded ? (
-          <p className="text-sm text-[#dabf8f]">Loading cart...</p>
+          <ZiriLoader />
         ) : cartItems.length === 0 ? (
           <div className="bg-[#17120f] border border-[#d8b36a]/25 rounded-2xl p-12 text-center space-y-4">
             <ShoppingBag className="w-10 h-10 text-[#d8b36a] mx-auto" />

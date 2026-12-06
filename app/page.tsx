@@ -185,21 +185,26 @@ export default function HomePage() {
           <div className="hero-visual">
             <div className="visual-card main-card">
               <img
-                src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=80"
+                src="images/hero-img-1.png"
                 alt="Model in elegant clothing"
               />
             </div>
             <div className="visual-card floating-card">
               <img
-                src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80"
+                src="images/hero-img-3.png"
                 alt="Closeup of textured clothing detail"
               />
-              <div className="price-pill">From $120</div>
+              <div className="price-pill">Premium Quality</div>
             </div>
             <div className="star-mark">✦</div>
           </div>
         </section>
-
+        <img
+          src="/zellij/zellij-divider.svg"
+          alt=""
+          aria-hidden="true"
+          className="w-full max-w-xl mx-auto opacity-70 my-4"
+        />
         <section
           className="w-full max-w-[1280px] mx-auto px-6 py-8 relative group"
           onMouseEnter={() => setPaused(true)}

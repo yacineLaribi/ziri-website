@@ -132,6 +132,7 @@
   font-size: 0.72rem;
   letter-spacing: 0.22rem;
   text-transform: uppercase;
+  opacity: 0.8;
 }
 
 .marquee-container {
@@ -1638,4 +1639,46 @@
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+/* page-wide, very quiet */
+body {
+  background-image: url("/zellij/zellij-tile.svg");
+  background-size: 100px 100px;
+  background-blend-mode: soft-light;
+  
+}
+
+/* story section, a bit richer */
+/* .story-section {
+  background-image: url("/zellij/zellij-tile-filled.svg");
+  background-size: 140px 140px;
+
+} */
+
+/* frieze above the footer */
+.site-footer::before {
+  content: "";
+  display: block;
+  height: 48px;
+  background: url("/zellij/zellij-frieze.svg") repeat-x center / auto 48px;
+  opacity: 0.6;
+}
+
+.ziri-zellij-bg {
+  background-color: #0d0b09;
+  background-image:
+    radial-gradient(ellipse at top, rgba(216, 179, 106, 0.14), transparent 55%),
+    url("/zellij/zellij-tile.svg");
+  background-size: 100% 100%, 100px 100px;
+  background-blend-mode: normal, soft-light;
+}
+
+.ziri-zellij-bg {
+  background-color: #0d0b09;
+  background-image:
+    radial-gradient(ellipse at top, rgba(216, 179, 106, 0.14), transparent 55%),
+    url("/zellij/zellij-tile.svg");
+  background-size: 100% 100%, 100px 100px;
+  background-blend-mode: normal, soft-light;
 }

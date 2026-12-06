@@ -126,8 +126,8 @@ export default function ProductDetailPage() {
       : null
 
   return (
-    <div className="min-h-screen bg-[#0d0b09] bg-[radial-gradient(ellipse_at_top_right,_rgba(216,179,106,0.14),_transparent_55%)] text-[#f7f1e7]">
-      <header className="sticky top-0 z-30 border-b border-[#d8b36a]/20 bg-[#0d0b09]/80 backdrop-blur">
+    <div className="min-h-screen ziri-zellij-bg text-[#f7f1e7]">
+      <header className="sticky top-0 z-30 border-b border-[#d8b36a]/20 bg-transparent backdrop-blur-xs">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between">
           {/* The wordmark is already inside logo.png, so no duplicate text next to it */}
           <Link href="/" aria-label="Ziri home" className="flex items-center">
