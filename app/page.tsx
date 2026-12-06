@@ -99,10 +99,15 @@ export default function HomePage() {
       .catch(() => {})
 
     apiFetch<{ products: Product[] }>("/products/?featured=true")
-      .then((res) => {
-        if (res.products?.length) {
+      .then(async (res) => {
+        let list = res.products || []
+        if (!list.length) {
+          const allRes = await apiFetch<{ products: Product[] }>("/products/")
+          list = allRes.products || []
+        }
+        if (list.length) {
           setProducts(
-            res.products.slice(0, 4).map((p) => ({
+            list.slice(0, 4).map((p) => ({
               name: p.name,
               slug: p.slug,
               price: formatDZD(p.price),
@@ -262,7 +267,7 @@ export default function HomePage() {
             <Link href="/products">View all</Link>
           </div>
 
-          <div className="product-grid">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {products.map((product) => (
               <Link
                 key={product.name}
