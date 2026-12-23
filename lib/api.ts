@@ -39,13 +39,16 @@ export interface Product {
 }
 
 export interface OrderItem {
-  id?: number
-  product_id?: number
+  id: number
+  product_id: number | null
   product_name: string
   quantity: number
   price: number
   selected_specs: Record<string, string>
+  image: string
 }
+
+export type OrderStatus = "pending" | "processing" | "shipped" | "completed" | "cancelled"
 
 export interface Order {
   id: number
@@ -56,44 +59,52 @@ export interface Order {
   address: string
   city: string
   wilaya: string
+  note: string
+  shipping_fee: number
   total: number
-  status: "pending" | "processing" | "shipped" | "completed" | "cancelled"
+  status: OrderStatus
   created_at: string
   items: OrderItem[]
 }
 
-export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...(options.headers || {}),
-    },
-  })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) {
-    throw new Error(data.error || `Request failed (${res.status})`)
+/** The subset of an order returned to customers who track it. */
+export type TrackedOrder = Pick<
+  Order,
+  "order_number" | "status" | "created_at" | "wilaya" | "city" | "shipping_fee" | "total" | "items"
+>
+
+export interface Wilaya {
+  code: number
+  name: string
+  name_ar: string
+  price: number
+}
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+  ) {
+    super(message)
   }
+}
+
+export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const headers = new Headers(options.headers)
+  // Let the browser set the multipart boundary for file uploads.
+  if (options.body && !(options.body instanceof FormData)) headers.set("Content-Type", "application/json")
+
+  let res: Response
+  try {
+    res = await fetch(`${API_BASE}${path}`, { ...options, headers })
+  } catch {
+    throw new ApiError("We can't reach the store right now. Check your connection and try again.", 0)
+  }
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new ApiError(data.error || `Request failed (${res.status})`, res.status)
   return data as T
 }
 
-
-export function formatDZD(amount: number): string {
-  return `${Math.round(amount).toLocaleString("en-US")} DA`
-}
-
-export async function uploadProductImage(file: File): Promise<string> {
-  const formData = new FormData()
-  formData.append("file", file)
-  const res = await fetch(`${API_BASE}/upload/`, {
-    method: "POST",
-    credentials: "include",
-    body: formData,
-  })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) {
-    throw new Error(data.error || "Image upload failed")
-  }
-  return data.url as string
+export function errorMessage(err: unknown, fallback = "Something went wrong") {
+  return err instanceof Error ? err.message : fallback
 }

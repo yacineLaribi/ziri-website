@@ -1,99 +1,142 @@
-# ZIRI — *Born under the Algerian moon*
+# Ziri · *Born under the Algerian moon*
 
-Official e-commerce storefront and atelier admin dashboard for **Ziri** ([@ziri.collection.dz](https://www.instagram.com/ziri.collection.dz/?hl=en)).  
-Built with **Next.js 16 (App Router + Tailwind CSS)** on the frontend and **Django 6 (Function-Based Views)** on the backend, with pricing in **Algerian Dinars (`DA` / `DZD`)**.
+Online store and back office for [Ziri](https://www.instagram.com/ziri.collection.dz/), an Algerian clothing label. Customers pay cash on delivery, in Algerian dinars, in any of the 69 wilayas.
 
----
+| Part | Stack | Lives in |
+| --- | --- | --- |
+| Storefront and atelier (admin) | Next.js 16, React 19, Tailwind CSS 4 | `app/`, `components/`, `lib/` |
+| JSON API | Django 6.1, SQLite | `backend/` |
 
-## Features
+## Quick start
 
-- **Storefront (`/`, `/products`, `/product/[slug]`)**
-  - Animated, draggable category carousel with live category photos.
-  - Featured pieces section linking directly to product detail pages.
-  - Product detail gallery with **hover-to-zoom** inspection and multi-photo thumbnails.
-  - Dynamic category specifications (e.g., `Waist` & `Fit` for Jeans, `EU Size` & `Colorway` for Baskets, `Size` & `Fabric` for Kaftans).
-  - Persistent `localStorage` shopping cart (`/cart`) and Algerian Cash-on-Delivery checkout (`/checkout` with Wilaya, City, Address).
-  - Custom `404` Not Found page.
-
-- **Sidebar Admin Dashboard (`/admin`)**
-  - Protected by Django session authentication (`admin` / `ziri2026` by default).
-  - **Overview**: Revenue (`DA`), Total Orders, Units Sold, Low Stock Alerts, Orders by Status bars, Category Breakdown, and Top Selling Pieces.
-  - **Products**: Full CRUD with multi-image support (paste image URLs or upload files directly) and dynamic category specification selection.
-  - **Categories & Specs**: Full CRUD with category photo upload/link and custom specification schemas per category.
-  - **Orders**: View customer details, ordered items/specs, and update order status (`pending`, `processing`, `shipped`, `completed`, `cancelled`).
-
----
-
-## Project Structure
-
-```text
-ziri-website/
-├── app/                  # Next.js App Router pages (/, /products, /product/[slug], /cart, /checkout, /admin, /not-found)
-├── lib/
-│   ├── api.ts            # Typed API client using NEXT_PUBLIC_API_URL & formatDZD()
-│   └── cart.ts           # localStorage cart helpers
-├── public/               # Static assets (/logo.png, icons)
-├── backend/
-│   ├── ziri_backend/     # Django project settings & URLs
-│   ├── store/            # Models, function-based views, and API URLs
-│   └── media/            # Uploaded product & category images
-└── .env.example          # Environment variable template
-```
-
----
-
-## Local Setup
-
-### 1. Backend (Django)
+You need Node 20.9 or newer and Python 3.12 or newer. Run the API and the web app in two terminals.
 
 ```bash
+# 1. API on http://127.0.0.1:8000
 cd backend
 python3 -m venv venv
-./venv/bin/pip install django django-cors-headers
+./venv/bin/pip install -r requirements.txt
 ./venv/bin/python manage.py migrate
+./venv/bin/python manage.py createsuperuser   # your atelier login
 ./venv/bin/python manage.py runserver
 ```
 
-The Django API runs at `http://127.0.0.1:8000/api/`.
-
-### 2. Frontend (Next.js)
-
 ```bash
+# 2. Web on http://localhost:3000
 cp .env.example .env.local
-npm install
+npm install            # or: pnpm install
 npm run dev
 ```
 
-Visit:
-- **Storefront**: `http://localhost:3000`
-- **Admin Dashboard**: `http://localhost:3000/admin` (Default login: `admin` / `ziri2026`)
+The store is at `/` and the atelier at `/admin`. There is no default password.
 
----
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Web app with hot reload |
+| `npm run build && npm start` | Production build |
+| `npm run typecheck` | TypeScript check |
+| `npm run test:api` | API tests (needs `backend/venv`) |
 
-## API Endpoints (`/api/`)
+Both `package-lock.json` and `pnpm-lock.yaml` are committed. If you change dependencies, update both.
 
-| Endpoint | Methods | Description |
+## What's in it
+
+**Store:** home, collection (filter, sort, search), product page (colour swatches, sizes, delivery price by wilaya), bag, one-page checkout, order confirmation, order tracking, delivery price table.
+
+**Atelier:** overview (cash collected, sales over 30 days, orders waiting, low stock), orders (status flow, call and WhatsApp, packing slip, CSV export), products (photo upload and ordering, a photo per colour, live preview), categories and their options, brand kit.
+
+## Project layout
+
+```text
+app/
+  (store)/          Storefront pages, sharing one header and footer
+  checkout/         Checkout, with a deliberately bare layout
+  admin/            Atelier pages, one folder per section
+components/
+  brand/            Logo, mark and loader
+  store/            Storefront pieces
+  admin/            Atelier pieces
+  ui/               Buttons, fields, drawers, dialogs
+lib/                API client and types, bag, formatting, shared state
+public/brand/       Downloadable marks, stitch bands, image placeholder
+backend/store/
+  models.py         Category, Product, Order, OrderItem
+  services.py       Order and stock rules (start here)
+  views.py          HTTP in and out, validation of catalogue edits
+  auth.py           Admin tokens and rate limiting
+  tests.py
+backend/data/       Delivery price per wilaya (CSV)
+```
+
+## Visual identity
+
+Colours, type and the stitch motif are defined as tokens in `app/globals.css`, and shown with usage rules at `/admin/brand`. Gold is for dark grounds only; on light grounds use deep gold. Change a token there instead of hard-coding a hex value.
+
+## API
+
+All paths start with `/api`. "Staff" endpoints need `Authorization: Bearer <token>` from the login call. Errors are `{"error": "a sentence that can be shown to the user"}`.
+
+| Method and path | Who | Purpose |
 | --- | --- | --- |
-| `/api/auth/login/` | `POST` | Admin session login |
-| `/api/auth/logout/` | `POST` | Admin session logout |
-| `/api/auth/me/` | `GET` | Check current admin session |
-| `/api/categories/` | `GET`, `POST` | List or create categories + spec schemas |
-| `/api/categories/<id>/` | `GET`, `PUT`, `PATCH`, `DELETE` | Retrieve, update, or delete a category |
-| `/api/products/` | `GET`, `POST` | List (`?category=`, `?search=`, `?featured=true`) or create products |
-| `/api/products/<id_or_slug>/` | `GET`, `PUT`, `PATCH`, `DELETE` | Retrieve, update, or delete a product |
-| `/api/orders/` | `GET`, `POST` | List orders or submit a new checkout order |
-| `/api/orders/<id>/` | `GET`, `PUT`, `PATCH`, `DELETE` | Retrieve, update status, or delete an order |
-| `/api/upload/` | `POST` | Upload product/category image file (`multipart/form-data`) |
-| `/api/dashboard/stats/` | `GET` | Detailed admin dashboard metrics |
+| `POST /auth/login/` | Anyone | `{username, password}` returns a token valid for 7 days |
+| `GET /auth/me/` | Anyone | Is this token still good? |
+| `GET /categories/`, `GET /categories/<id>/` | Anyone | Read categories |
+| `POST`, `PUT`, `PATCH`, `DELETE /categories/…` | Staff | Edit categories. One with products cannot be deleted |
+| `GET /products/?category=&search=&featured=true` | Anyone | List products |
+| `GET /products/<id or slug>/` | Anyone | One product |
+| `POST`, `PUT`, `PATCH`, `DELETE /products/…` | Staff | Edit products |
+| `POST /orders/` | Anyone | Place an order |
+| `POST /orders/track/` | Anyone | `{order_number, phone}`, returns status without contact details |
+| `GET /orders/`, `GET`, `PATCH`, `DELETE /orders/<id>/` | Staff | Manage orders |
+| `GET /shipping-rates/` | Anyone | Delivery price per wilaya |
+| `POST /upload/` | Staff | Multipart `file`: JPG, PNG, WebP, AVIF or GIF up to 8 MB |
+| `GET /dashboard/stats/` | Staff | Numbers for the overview |
 
----
+### Order rules
 
-## Production Deployment (Separate Frontend & Backend)
+These are enforced by the server, whatever the browser sends:
 
-1. **Frontend (Vercel / Netlify / Node)**:
-   Set `NEXT_PUBLIC_API_URL` in your hosting environment to your deployed Django API URL:
-   ```env
-   NEXT_PUBLIC_API_URL=https://api.yourdomain.com/api
-   ```
-2. **Backend (Railway / Render / VPS)**:
-   Update `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` in `backend/ziri_backend/settings.py` to include your frontend domain (e.g. `https://ziri.dz`).
+- Names, prices and delivery fees come from the database.
+- Every option the product offers (size, colour) must be chosen.
+- Stock is taken in one conditional update, so two buyers cannot get the last piece.
+- Cancelling returns stock; reopening takes it again. Deleting an undispatched order returns it.
+- Phone numbers must be Algerian and are stored as `0XXXXXXXXX`.
+
+To change a delivery price, edit `backend/data/wilayas-delivery-prices.csv` and restart the API.
+
+## Configuration
+
+Web app (`.env.local`):
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | `http://127.0.0.1:8000/api` | Where the API is |
+| `NEXT_PUBLIC_SITE_URL` | `https://ziri-dz.com` | Public address, used for link previews |
+
+API (real environment variables; `backend/.env.example` lists them, but Django does not load that file itself):
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `DJANGO_SECRET_KEY` | generated into `backend/.secret_key` | Signs admin tokens. Never commit it |
+| `DJANGO_DEBUG` | `true` | **Set `false` in production** |
+| `DJANGO_ALLOWED_HOSTS` | any | Comma-separated API host names |
+| `DJANGO_FRONTEND_ORIGINS` | localhost, the Vercel app, `ziri-dz.com` | Extra origins allowed to call the API |
+| `DJANGO_TRUSTED_PROXIES` | `0` | Set `1` behind Railway, Render or nginx |
+| `DJANGO_DB_PATH` | `backend/db.sqlite3` | Database file |
+
+## Deploying
+
+Deploy the API and the web app together: an older web app cannot sign in to this API.
+
+1. Back up the production database and the `media/` folder.
+2. API: set the variables above, `pip install -r requirements.txt`, `python manage.py migrate`, and run it with a WSGI server (`ziri_backend.wsgi`), not `runserver`.
+3. Serve `/media/` from your web server or object storage. With `DJANGO_DEBUG=false`, Django stops serving it.
+4. Web: set `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_SITE_URL`, then build.
+5. Sign in at `/admin` and place one test order.
+
+## Known limits
+
+- SQLite and the in-memory rate limiter suit one API process. Move to PostgreSQL and a shared cache before running several.
+- The atelier loads every order at once. Add pagination when the list reaches the thousands.
+- Commune names come from [geoalgeria](https://www.npmjs.com/package/geoalgeria) via jsDelivr. If it is unreachable, checkout asks the customer to type the name.
+- The store is in English. French and Arabic are not yet translated.
