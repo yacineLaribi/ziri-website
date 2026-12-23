@@ -10,22 +10,56 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
+from django.core.management.utils import get_random_secret_key
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+# Production values come from the environment; see backend/.env.example.
+# https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-#_&2%wk$ivex!_di3i)j-siniu(2ova2fg6e+l=7hsr@oy)vme'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+def _env_list(name):
+    return [v.strip() for v in os.environ.get(name, "").split(",") if v.strip()]
 
-ALLOWED_HOSTS = ["*"]
+
+def _secret_key():
+    """
+    Use DJANGO_SECRET_KEY, or a key generated once and kept out of git.
+
+    Admin tokens are signed with this key, so it must never be committed.
+    """
+    if key := os.environ.get("DJANGO_SECRET_KEY"):
+        return key
+    path = BASE_DIR / ".secret_key"
+    try:
+        try:
+            with open(path, "x", encoding="utf-8") as f:
+                os.chmod(path, 0o600)
+                f.write(get_random_secret_key())
+        except FileExistsError:
+            pass
+        if key := path.read_text(encoding="utf-8").strip():
+            return key
+    except OSError as exc:
+        raise ImproperlyConfigured("Set the DJANGO_SECRET_KEY environment variable") from exc
+    raise ImproperlyConfigured(f"{path} is empty; delete it or set DJANGO_SECRET_KEY")
+
+
+SECRET_KEY = _secret_key()
+
+# Defaults to on so existing deployments keep serving media; set to "false" in production.
+DEBUG = os.environ.get("DJANGO_DEBUG", "true").lower() == "true"
+
+ALLOWED_HOSTS = _env_list("DJANGO_ALLOWED_HOSTS") or ["*"]
+
+# Reverse proxies in front of Django (Railway, Render and nginx each count as one).
+TRUSTED_PROXIES = int(os.environ.get("DJANGO_TRUSTED_PROXIES") or 0)
 
 
 # Application definition
@@ -78,7 +112,7 @@ WSGI_APPLICATION = 'ziri_backend.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': os.environ.get('DJANGO_DB_PATH') or BASE_DIR / 'db.sqlite3',
     }
 }
 
@@ -107,7 +141,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Africa/Algiers'
 
 USE_I18N = True
 
@@ -129,20 +163,15 @@ MAILERS = {
     },
 }
 
+# Frontends allowed to call the API. Add more with DJANGO_FRONTEND_ORIGINS.
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
     "https://ziri-website-psi.vercel.app",
-    "https://ziri-dz.com"
-]
-CORS_ALLOW_CREDENTIALS = True
-CSRF_TRUSTED_ORIGINS = [
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-    "https://ziri-website-psi.vercel.app",
     "https://ziri-dz.com",
+    *_env_list("DJANGO_FRONTEND_ORIGINS"),
 ]
-SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"

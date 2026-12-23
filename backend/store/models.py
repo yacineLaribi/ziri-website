@@ -65,17 +65,18 @@ class Order(models.Model):
         ("pending", "Pending"),
         ("processing", "Processing"),
         ("shipped", "Shipped"),
-        ("completed", "Completed"),
+        ("completed", "Delivered"),
         ("cancelled", "Cancelled"),
     ]
 
     order_number = models.CharField(max_length=30, unique=True, blank=True)
     customer_name = models.CharField(max_length=200)
-    email = models.EmailField()
+    email = models.EmailField(blank=True)
     phone = models.CharField(max_length=40)
     address = models.TextField()
     city = models.CharField(max_length=120)
     wilaya = models.CharField(max_length=120, blank=True)
+    note = models.TextField(blank=True)
     shipping_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")
