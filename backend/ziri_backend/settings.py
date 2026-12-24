@@ -169,6 +169,7 @@ CORS_ALLOWED_ORIGINS = [
     "http://127.0.0.1:3000",
     "https://ziri-website-psi.vercel.app",
     "https://ziri-dz.com",
+    "https://www.ziri-dz.com",
     *_env_list("DJANGO_FRONTEND_ORIGINS"),
 ]
 CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
