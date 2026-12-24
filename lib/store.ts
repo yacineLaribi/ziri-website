@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useSyncExternalStore } from "react"
-import { apiFetch, Category, errorMessage, Product, Wilaya } from "./api"
+import { apiFetch, Category, DeliveryType, errorMessage, Product, Wilaya } from "./api"
 
 /** A value fetched once and shared by every component that asks for it. */
 function createResource<T>(load: () => Promise<T>) {
@@ -53,37 +53,55 @@ export const useWilayas = createResource(async () => {
   return res.wilayas
 })
 
-// The chosen wilaya follows the customer from product page to checkout.
-const WILAYA_KEY = "ziri_wilaya"
-const wilayaListeners = new Set<() => void>()
-
-export function setWilayaCode(code: string) {
-  try {
-    localStorage.setItem(WILAYA_KEY, code)
-  } catch {
-    // ignore: the choice just won't be remembered
+/** A string kept in localStorage and shared by every component that reads it. */
+function createChoice(key: string) {
+  const listeners = new Set<() => void>()
+  const subscribe = (listener: () => void) => {
+    listeners.add(listener)
+    return () => void listeners.delete(listener)
   }
-  wilayaListeners.forEach((notify) => notify())
+  const read = () => {
+    try {
+      return localStorage.getItem(key) || ""
+    } catch {
+      return ""
+    }
+  }
+  const set = (value: string) => {
+    try {
+      localStorage.setItem(key, value)
+    } catch {
+      // ignore: the choice just won't be remembered
+    }
+    listeners.forEach((notify) => notify())
+  }
+  return [() => useSyncExternalStore(subscribe, read, () => ""), set] as const
 }
 
+// The chosen wilaya and delivery type follow the customer from product page to checkout.
+const [useWilayaCode, setWilayaCode] = createChoice("ziri_wilaya")
+const [useDeliveryType, setDelivery] = createChoice("ziri_delivery")
+
+export { setWilayaCode }
+export const setDeliveryType = (type: DeliveryType) => setDelivery(type)
+
 export function useWilayaChoice() {
-  const code = useSyncExternalStore(
-    (listener) => {
-      wilayaListeners.add(listener)
-      return () => void wilayaListeners.delete(listener)
-    },
-    () => {
-      try {
-        return localStorage.getItem(WILAYA_KEY) || ""
-      } catch {
-        return ""
-      }
-    },
-    () => "",
-  )
+  const code = useWilayaCode()
+  const wanted = useDeliveryType()
   const wilayas = useWilayas()
   const selected = wilayas.data?.find((w) => String(w.code) === code)
-  return { code: selected ? code : "", selected, wilayas: wilayas.data ?? [], loading: wilayas.loading }
+  const deskPrice = selected?.desk_price ?? null
+  // Fall back to home delivery where there is no office, without forgetting the preference.
+  const delivery: DeliveryType = wanted === "desk" && deskPrice !== null ? "desk" : "home"
+  return {
+    code: selected ? code : "",
+    selected,
+    deskPrice,
+    delivery,
+    fee: delivery === "desk" ? deskPrice : (selected?.price ?? null),
+    wilayas: wilayas.data ?? [],
+    loading: wilayas.loading,
+  }
 }
 
 // Bag drawer and search overlay visibility.

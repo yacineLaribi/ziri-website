@@ -1,4 +1,4 @@
-import type { OrderStatus } from "./api"
+import type { DeliveryType, OrderStatus } from "./api"
 
 export function formatDZD(amount: number): string {
   return `${Math.round(amount).toLocaleString("en-US")} DA`
@@ -44,3 +44,7 @@ export const ORDER_FLOW: OrderStatus[] = ["pending", "processing", "shipped", "c
 export function whatsappUrl(phone: string): string {
   return `https://wa.me/213${phone.replace(/\D/g, "").replace(/^(213|0)/, "")}`
 }
+
+/** "Delivery to Alger" or "Office pickup in Alger". */
+export const describeDelivery = (type: DeliveryType, place: string) =>
+  type === "desk" ? `Office pickup in ${place}` : `Delivery to ${place}`

@@ -9,7 +9,7 @@ from django.db import transaction
 from django.db.models import F
 
 from .models import Order, OrderItem, Product
-from .shipping import SHIPPING_RATES, WILAYAS
+from .shipping import WILAYAS
 
 MAX_LINE_QUANTITY = 20
 MAX_LINES = 50
@@ -51,6 +51,7 @@ def _clean_customer(data) -> dict:
     email = _text(data, "email", 254)
     address = _text(data, "address", 500)
     city = _text(data, "city", 120)
+    delivery_type = _text(data, "delivery_type") or "home"
 
     if len(name) < 2:
         raise OrderError("Enter your full name")
@@ -61,7 +62,9 @@ def _clean_customer(data) -> dict:
             validate_email(email)
         except ValidationError:
             raise OrderError("Enter a valid email address, or leave it empty")
-    if not address:
+    if delivery_type not in dict(Order.DELIVERY_CHOICES):
+        raise OrderError("Choose home delivery or office pickup")
+    if delivery_type == "home" and not address:
         raise OrderError("Enter your delivery address")
     if not city:
         raise OrderError("Choose your commune")
@@ -70,18 +73,24 @@ def _clean_customer(data) -> dict:
         wilaya_code = int(data.get("wilaya_code"))
     except (TypeError, ValueError):
         raise OrderError("Choose your wilaya")
-    if wilaya_code not in SHIPPING_RATES:
+    wilaya = WILAYAS.get(wilaya_code)
+    if wilaya is None:
         raise OrderError("We do not have a delivery price for this wilaya")
+    pickup = delivery_type == "desk"
+    if pickup and wilaya["desk_price"] is None:
+        raise OrderError("There is no pickup office in this wilaya. Choose home delivery.")
 
     return {
         "customer_name": name,
         "phone": phone,
         "email": email,
-        "address": address,
+        "address": "" if pickup else address,
         "city": city,
-        "wilaya": WILAYAS[wilaya_code]["name"],
+        "wilaya": wilaya["name"],
         "note": _text(data, "note", 500),
-        "shipping_fee": Decimal(SHIPPING_RATES[wilaya_code]),
+        "delivery_type": delivery_type,
+        "carrier": wilaya["desk_carriers"] if pickup else "",
+        "shipping_fee": Decimal(wilaya["desk_price"] if pickup else wilaya["price"]),
     }
 
 

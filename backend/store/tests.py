@@ -8,7 +8,7 @@ from django.test import TestCase, override_settings
 
 from .models import Category, Order, Product
 from .services import OrderError, change_status, normalize_phone
-from .shipping import SHIPPING_RATES
+from .shipping import SHIPPING_RATES, WILAYAS
 
 
 class ApiTestCase(TestCase):
@@ -124,6 +124,24 @@ class OrderTests(ApiTestCase):
         self.assertEqual(Order.objects.count(), 0)
         self.product.refresh_from_db()
         self.assertEqual(self.product.stock, 5)
+
+    def test_office_pickup_uses_its_own_price_and_needs_no_address(self):
+        res = self.place(delivery_type="desk", address="", shipping_fee=1)
+        self.assertEqual(res.status_code, 201)
+        order = res.json()["order"]
+        self.assertEqual((order["delivery_type"], order["shipping_fee"], order["total"]), ("desk", 450, 7450))
+        self.assertEqual(order["carrier"], WILAYAS[16]["desk_carriers"])
+
+    def test_home_delivery_is_the_default_and_needs_an_address(self):
+        order = self.place().json()["order"]
+        self.assertEqual((order["delivery_type"], order["shipping_fee"], order["carrier"]), ("home", 700, ""))
+        self.assertEqual(self.place(address="").status_code, 400)
+
+    def test_unavailable_delivery_types_are_rejected(self):
+        self.assertIsNone(WILAYAS[54]["desk_price"])
+        self.assertEqual(self.place(delivery_type="desk", wilaya_code=54).status_code, 400)
+        self.assertEqual(self.place(delivery_type="drone").status_code, 400)
+        self.assertEqual(Order.objects.count(), 0)
 
     def test_phone_numbers(self):
         self.assertEqual(normalize_phone("+213 555 12 34 56"), "0555123456")

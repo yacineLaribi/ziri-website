@@ -15,7 +15,7 @@ import { useCatalog } from "@/lib/store"
 
 const promises = [
   { icon: Banknote, title: "Cash on delivery", body: "Pay when your order is in your hands." },
-  { icon: MapPin, title: "All 69 wilayas", body: "One delivery price per wilaya, shown before you order." },
+  { icon: MapPin, title: "All 69 wilayas", body: "At home or at a pickup office, priced before you order." },
   { icon: PackageSearch, title: "Order tracking", body: "Follow it with your order number and phone." },
 ]
 

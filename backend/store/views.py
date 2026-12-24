@@ -128,6 +128,8 @@ def _serialize_order(order):
         "city": order.city,
         "wilaya": order.wilaya,
         "note": order.note,
+        "carrier": order.carrier,
+        "delivery_type": order.delivery_type,
         "shipping_fee": float(order.shipping_fee),
         "total": float(order.total),
         "status": order.status,
@@ -144,6 +146,7 @@ def _serialize_tracking(order):
         "created_at": order.created_at.isoformat(),
         "wilaya": order.wilaya,
         "city": order.city,
+        "delivery_type": order.delivery_type,
         "shipping_fee": float(order.shipping_fee),
         "total": float(order.total),
         "items": _serialize_items(order),
@@ -494,7 +497,10 @@ def shipping_rates(request):
     resp = JsonResponse(
         {
             "rates": {str(code): w["price"] for code, w in WILAYAS.items()},
-            "wilayas": sorted(WILAYAS.values(), key=lambda w: w["code"]),
+            "wilayas": [
+                {key: w[key] for key in ("code", "name", "name_ar", "price", "desk_price")}
+                for w in sorted(WILAYAS.values(), key=lambda w: w["code"])
+            ],
         }
     )
     resp["Cache-Control"] = "public, max-age=3600"

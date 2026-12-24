@@ -56,7 +56,7 @@ function Body({ order, onClose }: { order: Order; onClose: () => void }) {
 
   const copyAddress = () =>
     navigator.clipboard
-      ?.writeText([order.customer_name, order.phone, order.address, `${order.city}, ${order.wilaya}`].join("\n"))
+      ?.writeText([order.customer_name, order.phone, order.address, `${order.city}, ${order.wilaya}`].filter(Boolean).join("\n"))
       .then(
         () => toast("Address copied"),
         () => toast.error("Couldn't copy"),
@@ -77,10 +77,18 @@ function Body({ order, onClose }: { order: Order; onClose: () => void }) {
           <p className="text-sm tabular-nums">{order.phone}</p>
           {order.email && <p className="text-sm text-muted">{order.email}</p>}
           <p className="mt-2 text-sm">
-            {order.address}
-            <br />
+            {order.address && (
+              <>
+                {order.address}
+                <br />
+              </>
+            )}
             {order.city}, {order.wilaya}
           </p>
+          <p className="mt-2 text-sm font-semibold">
+            {order.delivery_type === "desk" ? "Office pickup (stop desk)" : "Home delivery"}
+          </p>
+          {order.carrier && <p className="text-[13px] text-muted">Office price from {order.carrier}</p>}
           {order.note && <p className="mt-3 border-l-2 border-gold bg-paper p-3 text-sm">“{order.note}”</p>}
           <div className="mt-4 flex flex-wrap gap-2">
             <a href={`tel:${order.phone}`} className={quiet}>

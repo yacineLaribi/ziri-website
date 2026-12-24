@@ -6,7 +6,7 @@ import { toast } from "sonner"
 import { Mark } from "@/components/brand/logo"
 import { button } from "@/components/ui/button"
 import type { Order } from "@/lib/api"
-import { describeSpecs, formatDZD } from "@/lib/format"
+import { describeDelivery, describeSpecs, formatDZD } from "@/lib/format"
 
 export function Confirmation({ order }: { order: Order }) {
   const number = order.order_number.replace("#", "")
@@ -45,12 +45,12 @@ export function Confirmation({ order }: { order: Order }) {
           ))}
         </ul>
         <div className="flex justify-between border-t border-line py-3 text-muted">
-          <span>Delivery to {order.wilaya}</span>
+          <span>{describeDelivery(order.delivery_type, order.wilaya)}</span>
           <span className="tabular-nums">{formatDZD(order.shipping_fee)}</span>
         </div>
         <div className="flex items-baseline justify-between border-t border-line pt-3">
           <span className="flex items-center gap-2 font-medium">
-            <Check className="size-4 text-emerald" /> To pay on delivery
+            <Check className="size-4 text-emerald" /> {order.delivery_type === "desk" ? "To pay at pickup" : "To pay on delivery"}
           </span>
           <span className="font-display text-2xl tabular-nums">{formatDZD(order.total)}</span>
         </div>

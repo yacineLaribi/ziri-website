@@ -4,11 +4,11 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 import { Loader } from "@/components/brand/logo"
 import { Totals } from "@/components/store/bag"
-import { WilayaOptions } from "@/components/store/delivery-picker"
+import { DeliveryChoice, WilayaOptions } from "@/components/store/delivery-picker"
 import { Message } from "@/components/store/states"
 import { button } from "@/components/ui/button"
 import { Field, Input, Select, Textarea } from "@/components/ui/field"
-import { apiFetch, errorMessage, Order } from "@/lib/api"
+import { apiFetch, DeliveryType, errorMessage, Order } from "@/lib/api"
 import { CartItem, clearCart, useCart } from "@/lib/cart"
 import { describeSpecs, formatDZD } from "@/lib/format"
 import { useCommunes } from "@/lib/geo"
@@ -22,20 +22,20 @@ const EMPTY = { customer_name: "", phone: "", email: "", city: "", address: "", 
 type Values = typeof EMPTY
 type Errors = Partial<Record<keyof Values | "wilaya", string>>
 
-function validate(values: Values, wilaya: string): Errors {
+function validate(values: Values, wilaya: string, delivery: DeliveryType): Errors {
   const errors: Errors = {}
   if (values.customer_name.trim().length < 2) errors.customer_name = "Enter your full name."
   if (!isAlgerianPhone(values.phone)) errors.phone = "Enter an Algerian number, for example 0555 12 34 56."
   if (values.email && !/^\S+@\S+\.\S+$/.test(values.email)) errors.email = "Check the email, or leave it empty."
   if (!wilaya) errors.wilaya = "Choose your wilaya."
   if (!values.city.trim()) errors.city = "Choose your commune."
-  if (!values.address.trim()) errors.address = "Enter the street or a landmark."
+  if (delivery === "home" && !values.address.trim()) errors.address = "Enter the street or a landmark."
   return errors
 }
 
 export function CheckoutForm() {
   const { items, ready, subtotal } = useCart()
-  const { code, selected, wilayas, loading } = useWilayaChoice()
+  const { code, delivery, fee, wilayas, loading } = useWilayaChoice()
   const rates = useWilayas()
   const { communes, loading: loadingCommunes, failed: communesFailed } = useCommunes(code)
   const [values, setValues] = useState<Values>(EMPTY)
@@ -71,7 +71,7 @@ export function CheckoutForm() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const found = validate(values, code)
+    const found = validate(values, code, delivery)
     setErrors(found)
     const first = Object.keys(found)[0]
     if (first) {
@@ -85,7 +85,9 @@ export function CheckoutForm() {
         method: "POST",
         body: JSON.stringify({
           ...values,
+          address: delivery === "home" ? values.address : "",
           wilaya_code: Number(code),
+          delivery_type: delivery,
           items: items.map((i) => ({
             product_id: i.product_id,
             quantity: i.quantity,
@@ -201,15 +203,26 @@ export function CheckoutForm() {
                 </Select>
               )}
             </Field>
-            <Field label="Address" htmlFor="address" error={errors.address} className="sm:col-span-2">
-              <Input
-                {...field("address")}
-                autoComplete="street-address"
-                placeholder="Street, building, landmark"
-                value={values.address}
-                onChange={(e) => update({ address: e.target.value })}
-              />
-            </Field>
+            {code && (
+              <div className="sm:col-span-2">
+                <DeliveryChoice name="delivery_type" />
+              </div>
+            )}
+            {delivery === "home" ? (
+              <Field label="Address" htmlFor="address" error={errors.address} className="sm:col-span-2">
+                <Input
+                  {...field("address")}
+                  autoComplete="street-address"
+                  placeholder="Street, building, landmark"
+                  value={values.address}
+                  onChange={(e) => update({ address: e.target.value })}
+                />
+              </Field>
+            ) : (
+              <p className="text-sm text-muted sm:col-span-2">
+                You collect your order at the courier's office, so no address is needed.
+              </p>
+            )}
             <Field label="Note for delivery" htmlFor="note" optional className="sm:col-span-2">
               <Textarea
                 id="note"
@@ -226,7 +239,8 @@ export function CheckoutForm() {
               <span className="mt-1 size-3.5 shrink-0 rounded-full border-4 border-ink" />
               <div>
                 <p className="font-semibold">Cash on delivery</p>
-                <p className="text-sm text-muted">Pay the courier when your order arrives. Nothing to pay now.</p>
+                <p className="text-sm text-muted">{delivery === "desk" ? "Pay at the office when you collect your order." : "Pay the courier when your order arrives."}{" "}
+                  Nothing to pay now.</p>
               </div>
             </div>
           </Step>
@@ -249,8 +263,8 @@ export function CheckoutForm() {
           <button type="submit" disabled={submitting} className={button({ size: "lg", className: "w-full" })}>
             {submitting
               ? "Placing your order…"
-              : selected
-                ? `Place order · ${formatDZD(subtotal + selected.price)}`
+              : fee !== null
+                ? `Place order · ${formatDZD(subtotal + fee)}`
                 : "Place order"}
           </button>
         </form>

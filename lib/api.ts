@@ -50,6 +50,9 @@ export interface OrderItem {
 
 export type OrderStatus = "pending" | "processing" | "shipped" | "completed" | "cancelled"
 
+/** "desk" is pickup at the courier's office (stop desk). */
+export type DeliveryType = "home" | "desk"
+
 export interface Order {
   id: number
   order_number: string
@@ -60,6 +63,8 @@ export interface Order {
   city: string
   wilaya: string
   note: string
+  delivery_type: DeliveryType
+  carrier: string
   shipping_fee: number
   total: number
   status: OrderStatus
@@ -70,14 +75,17 @@ export interface Order {
 /** The subset of an order returned to customers who track it. */
 export type TrackedOrder = Pick<
   Order,
-  "order_number" | "status" | "created_at" | "wilaya" | "city" | "shipping_fee" | "total" | "items"
+  "order_number" | "status" | "created_at" | "wilaya" | "city" | "delivery_type" | "shipping_fee" | "total" | "items"
 >
 
 export interface Wilaya {
   code: number
   name: string
   name_ar: string
+  /** Home delivery. */
   price: number
+  /** Office pickup, or null where there is no office. */
+  desk_price: number | null
 }
 
 export class ApiError extends Error {

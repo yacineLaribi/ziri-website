@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils"
 
 function exportOrders(orders: Order[]) {
   downloadCsv(`ziri-orders-${new Date().toISOString().slice(0, 10)}.csv`, [
-    ["Order", "Date", "Status", "Name", "Phone", "Wilaya", "Commune", "Address", "Note", "Items", "Delivery", "Total"],
+    ["Order", "Date", "Status", "Name", "Phone", "Wilaya", "Commune", "Delivery type", "Couriers", "Address", "Note", "Items", "Delivery", "Total"],
     ...orders.map((o) => [
       o.order_number.replace("#", ""),
       formatDate(o.created_at, true),
@@ -23,6 +23,8 @@ function exportOrders(orders: Order[]) {
       o.phone,
       o.wilaya,
       o.city,
+      o.delivery_type === "desk" ? "Office pickup" : "Home",
+      o.carrier,
       o.address,
       o.note,
       o.items.map((i) => `${i.quantity}x ${i.product_name} (${describeSpecs(i.selected_specs)})`).join("; "),
@@ -128,6 +130,7 @@ export default function OrdersPage() {
                     <span className="block font-medium">{o.customer_name}</span>
                     <span className="text-xs text-muted">
                       {o.phone} · {o.wilaya}
+                      {o.delivery_type === "desk" && " · Pickup"}
                     </span>
                   </td>
                   <td className="hidden md:table-cell md:px-4 md:py-3">

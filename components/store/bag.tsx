@@ -49,7 +49,7 @@ export function BagLines({ items, onNavigate }: { items: CartItem[]; onNavigate?
 }
 
 export function Totals({ subtotal }: { subtotal: number }) {
-  const { selected } = useWilayaChoice()
+  const { selected, delivery, fee } = useWilayaChoice()
   return (
     <dl className="space-y-2 text-sm">
       <div className="flex justify-between">
@@ -57,12 +57,13 @@ export function Totals({ subtotal }: { subtotal: number }) {
         <dd className="tabular-nums">{formatDZD(subtotal)}</dd>
       </div>
       <div className="flex justify-between">
-        <dt className="text-muted">Delivery{selected ? ` to ${selected.name}` : ""}</dt>
-        <dd className="tabular-nums">{selected ? formatDZD(selected.price) : "Set at checkout"}</dd>
+        <dt className="text-muted">{delivery === "desk" ? "Office pickup" : "Delivery"}
+          {selected && `${delivery === "desk" ? " in" : " to"} ${selected.name}`}</dt>
+        <dd className="tabular-nums">{fee !== null ? formatDZD(fee) : "Set at checkout"}</dd>
       </div>
       <div className="flex items-baseline justify-between border-t border-line pt-3">
         <dt className="font-medium">{selected ? "Total" : "Total before delivery"}</dt>
-        <dd className="font-display text-2xl tabular-nums">{formatDZD(subtotal + (selected?.price ?? 0))}</dd>
+        <dd className="font-display text-2xl tabular-nums">{formatDZD(subtotal + (fee ?? 0))}</dd>
       </div>
     </dl>
   )

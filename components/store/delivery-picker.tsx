@@ -2,7 +2,7 @@
 
 import { Select } from "@/components/ui/field"
 import { formatDZD } from "@/lib/format"
-import { setWilayaCode, useWilayaChoice } from "@/lib/store"
+import { setDeliveryType, setWilayaCode, useWilayaChoice } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 export function WilayaOptions({ wilayas }: { wilayas: { code: number; name: string }[] }) {
@@ -13,9 +13,57 @@ export function WilayaOptions({ wilayas }: { wilayas: { code: number; name: stri
   ))
 }
 
+/** Home delivery or office pickup, with the price of each in the chosen wilaya. */
+export function DeliveryChoice({ name, large }: { name: string; large?: boolean }) {
+  const { selected, delivery, deskPrice } = useWilayaChoice()
+  const options = [
+    { type: "home", label: "Home delivery", hint: "À domicile", price: selected?.price ?? null },
+    { type: "desk", label: "Office pickup", hint: "Stop desk / bureau", price: deskPrice },
+  ] as const
+
+  return (
+    <fieldset>
+      <legend className="sr-only">Delivery type</legend>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {options.map(({ type, label, hint, price }) => {
+          const unavailable = Boolean(selected) && price === null
+          return (
+            <label
+              key={type}
+              className={cn(
+                "flex items-start gap-3 border border-line bg-paper p-3.5 transition-colors has-checked:border-ink has-focus-visible:ring-2 has-focus-visible:ring-ink",
+                price === null ? "text-muted" : "cursor-pointer hover:border-ink/35",
+              )}
+            >
+              <input
+                type="radio"
+                name={name}
+                value={type}
+                checked={Boolean(selected) && delivery === type}
+                disabled={price === null}
+                onChange={() => setDeliveryType(type)}
+                className="mt-1 size-3.5 shrink-0 accent-ink outline-none"
+              />
+              <span className="min-w-0 flex-1 text-sm">
+                <span className="block font-semibold">{label}</span>
+                <span className="block text-[13px] text-muted">{unavailable ? "Not available here" : hint}</span>
+                {price !== null && (
+                  <span className={cn("mt-1 block font-display tabular-nums", large ? "text-3xl" : "text-lg")}>
+                    {formatDZD(price)}
+                  </span>
+                )}
+              </span>
+            </label>
+          )
+        })}
+      </div>
+    </fieldset>
+  )
+}
+
 /** "What does delivery cost where I live?" Answered before checkout. */
 export function DeliveryPicker({ id, className, large }: { id: string; className?: string; large?: boolean }) {
-  const { code, selected, wilayas, loading } = useWilayaChoice()
+  const { code, wilayas, loading } = useWilayaChoice()
 
   return (
     <div className={cn("space-y-3", className)}>
@@ -26,16 +74,11 @@ export function DeliveryPicker({ id, className, large }: { id: string; className
         <option value="">{loading ? "Loading wilayas…" : "Choose your wilaya"}</option>
         <WilayaOptions wilayas={wilayas} />
       </Select>
-      <p aria-live="polite" className={cn("flex items-baseline justify-between gap-4", large && "pt-2")}>
-        <span className="text-sm text-muted">
-          {selected ? `Delivery to ${selected.name}` : "One price per wilaya, shown before you order."}
-        </span>
-        {selected && (
-          <strong className={cn("font-display font-normal tabular-nums", large ? "text-4xl" : "text-xl")}>
-            {formatDZD(selected.price)}
-          </strong>
-        )}
-      </p>
+      {code ? (
+        <DeliveryChoice name={`${id}-type`} large={large} />
+      ) : (
+        <p className="text-sm text-muted">Home delivery or office pickup, priced before you order.</p>
+      )}
     </div>
   )
 }

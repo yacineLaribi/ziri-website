@@ -39,7 +39,8 @@ export function RateTable() {
             <tr>
               <th className="w-14 py-3">No.</th>
               <th className="py-3">Wilaya</th>
-              <th className="py-3 text-right">Delivery</th>
+              <th className="py-3 text-right">Home</th>
+              <th className="py-3 pl-4 text-right">Office pickup</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -53,11 +54,14 @@ export function RateTable() {
                   </span>
                 </td>
                 <td className="py-3 text-right tabular-nums">{formatDZD(w.price)}</td>
+                <td className="py-3 pl-4 text-right tabular-nums">
+                  {w.desk_price == null ? <span className="text-muted">Not available</span> : formatDZD(w.desk_price)}
+                </td>
               </tr>
             ))}
             {!rows.length && (
               <tr>
-                <td colSpan={3} className="py-8 text-center text-muted">
+                <td colSpan={4} className="py-8 text-center text-muted">
                   No wilaya matches “{query}”.
                 </td>
               </tr>

@@ -6,7 +6,7 @@ import { Star } from "@/components/brand/logo"
 import { button } from "@/components/ui/button"
 import { Field, Input } from "@/components/ui/field"
 import { apiFetch, errorMessage, TrackedOrder } from "@/lib/api"
-import { describeSpecs, formatDate, formatDZD, ORDER_FLOW, ORDER_STATUS } from "@/lib/format"
+import { describeDelivery, describeSpecs, formatDate, formatDZD, ORDER_FLOW, ORDER_STATUS } from "@/lib/format"
 import { TRACK_PHONE_KEY } from "@/lib/phone"
 import { FALLBACK_IMAGE } from "@/lib/product"
 import { cn } from "@/lib/utils"
@@ -153,9 +153,7 @@ function Result({ order }: { order: TrackedOrder }) {
       </ul>
       <dl className="mt-4 space-y-1 text-sm">
         <div className="flex justify-between text-muted">
-          <dt>
-            Delivery to {order.city}, {order.wilaya}
-          </dt>
+          <dt>{describeDelivery(order.delivery_type, `${order.city}, ${order.wilaya}`)}</dt>
           <dd className="tabular-nums">{formatDZD(order.shipping_fee)}</dd>
         </div>
         <div className="flex items-baseline justify-between">

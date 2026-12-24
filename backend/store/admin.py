@@ -25,8 +25,8 @@ class OrderItemInline(admin.TabularInline):
 class OrderAdmin(admin.ModelAdmin):
     """Read and fix customer details. Change status in the Ziri dashboard, which also moves stock."""
 
-    list_display = ("order_number", "customer_name", "phone", "wilaya", "total", "status", "created_at")
-    list_filter = ("status", "wilaya")
+    list_display = ("order_number", "customer_name", "phone", "wilaya", "delivery_type", "total", "status", "created_at")
+    list_filter = ("status", "delivery_type", "wilaya")
     search_fields = ("order_number", "customer_name", "phone")
     readonly_fields = ("status",)
     inlines = [OrderItemInline]

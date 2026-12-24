@@ -41,7 +41,7 @@ Both `package-lock.json` and `pnpm-lock.yaml` are committed. If you change depen
 
 ## What's in it
 
-**Store:** home, collection (filter, sort, search), product page (colour swatches, sizes, delivery price by wilaya), bag, one-page checkout, order confirmation, order tracking, delivery price table.
+**Store:** home, collection (filter, sort, search), product page (colour swatches, sizes, delivery price by wilaya), home delivery or office pickup, bag, one-page checkout, order confirmation, order tracking, delivery price table.
 
 **Atelier:** overview (cash collected, sales over 30 days, orders waiting, low stock), orders (status flow, call and WhatsApp, packing slip, CSV export), products (photo upload and ordering, a photo per colour, live preview), categories and their options, brand kit.
 
@@ -88,7 +88,7 @@ All paths start with `/api`. "Staff" endpoints need `Authorization: Bearer <toke
 | `POST /orders/` | Anyone | Place an order |
 | `POST /orders/track/` | Anyone | `{order_number, phone}`, returns status without contact details |
 | `GET /orders/`, `GET`, `PATCH`, `DELETE /orders/<id>/` | Staff | Manage orders |
-| `GET /shipping-rates/` | Anyone | Delivery price per wilaya |
+| `GET /shipping-rates/` | Anyone | Home and office pickup price per wilaya |
 | `POST /upload/` | Staff | Multipart `file`: JPG, PNG, WebP, AVIF or GIF up to 8 MB |
 | `GET /dashboard/stats/` | Staff | Numbers for the overview |
 
@@ -101,8 +101,9 @@ These are enforced by the server, whatever the browser sends:
 - Stock is taken in one conditional update, so two buyers cannot get the last piece.
 - Cancelling returns stock; reopening takes it again. Deleting an undispatched order returns it.
 - Phone numbers must be Algerian and are stored as `0XXXXXXXXX`.
+- An address is required for home delivery only. Office pickup is refused where there is no pickup price.
 
-To change a delivery price, edit `backend/data/wilayas-delivery-prices.csv` and restart the API.
+To change a delivery price, edit `backend/data/wilayas-delivery-prices.csv` and restart the API. `delivery_price` is home delivery and `desk_price` is office pickup (leave it empty where there is no office). `desk_carriers` names the couriers offering that pickup price; staff see it on the order.
 
 ## Configuration
 

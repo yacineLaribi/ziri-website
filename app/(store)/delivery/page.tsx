@@ -3,13 +3,13 @@ import { RateTable } from "./rate-table"
 
 export const metadata: Metadata = {
   title: "Delivery & payment",
-  description: "Delivery prices for all 69 wilayas. Pay in cash when your order arrives.",
+  description: "Home delivery and office pickup prices for all 69 wilayas. Pay in cash when you get your order.",
 }
 
 const steps = [
   ["Order", "Choose your pieces and tell us where you are. No account and no card."],
   ["We prepare it", "Your order is packed and handed to delivery. Follow each step on the tracking page."],
-  ["Pay at the door", "Pay the courier in cash: the pieces plus the delivery price of your wilaya."],
+  ["Pay in cash", "Pay at your door, or at the courier's office if you chose pickup: the pieces plus delivery."],
 ]
 
 export default function DeliveryPage() {

@@ -27,9 +27,12 @@ export function PackingSlip({ order }: { order: Order }) {
       <div className="mt-6">
         <p className="text-lg font-bold">{order.customer_name}</p>
         <p className="text-lg">{order.phone}</p>
-        <p>{order.address}</p>
+        {order.address && <p>{order.address}</p>}
         <p>
           {order.city}, {order.wilaya}
+        </p>
+        <p className="mt-2 font-bold">
+          {order.delivery_type === "desk" ? "OFFICE PICKUP (STOP DESK)" : "HOME DELIVERY"}
         </p>
         {order.note && <p className="mt-2 border border-black p-2">Note: {order.note}</p>}
       </div>

@@ -68,15 +68,22 @@ class Order(models.Model):
         ("completed", "Delivered"),
         ("cancelled", "Cancelled"),
     ]
+    DELIVERY_CHOICES = [
+        ("home", "Home delivery"),
+        ("desk", "Office pickup"),
+    ]
 
     order_number = models.CharField(max_length=30, unique=True, blank=True)
     customer_name = models.CharField(max_length=200)
     email = models.EmailField(blank=True)
     phone = models.CharField(max_length=40)
-    address = models.TextField()
+    address = models.TextField(blank=True)
     city = models.CharField(max_length=120)
     wilaya = models.CharField(max_length=120, blank=True)
     note = models.TextField(blank=True)
+    delivery_type = models.CharField(max_length=10, choices=DELIVERY_CHOICES, default="home")
+    # For office pickup: the couriers whose office price the customer was charged.
+    carrier = models.CharField(max_length=120, blank=True)
     shipping_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")
