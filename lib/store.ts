@@ -49,7 +49,8 @@ export const useCatalog = createResource(async () => {
 })
 
 export const useWilayas = createResource(async () => {
-  const res = await apiFetch<{ wilayas: Wilaya[] }>("/shipping-rates/")
+  // Skip the browser cache: a stale price here differs from what the server charges.
+  const res = await apiFetch<{ wilayas: Wilaya[] }>("/shipping-rates/", { cache: "no-cache" })
   return res.wilayas
 })
 
