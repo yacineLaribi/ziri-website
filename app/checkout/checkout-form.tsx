@@ -6,6 +6,7 @@ import { Loader } from "@/components/brand/logo"
 import { Totals } from "@/components/store/bag"
 import { DeliveryChoice, WilayaOptions } from "@/components/store/delivery-picker"
 import { Message } from "@/components/store/states"
+import { Tick } from "@/components/motion"
 import { button } from "@/components/ui/button"
 import { Field, Input, Select, Textarea } from "@/components/ui/field"
 import { apiFetch, DeliveryType, errorMessage, Order } from "@/lib/api"
@@ -131,7 +132,7 @@ export function CheckoutForm() {
 
   return (
     <div className="wrap max-w-6xl py-8 sm:py-12">
-      <h1 className="display text-4xl sm:text-5xl">Checkout</h1>
+      <h1 className="display text-5xl sm:text-7xl">Checkout</h1>
 
       <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-16">
         <form onSubmit={submit} noValidate className="space-y-10">
@@ -235,7 +236,7 @@ export function CheckoutForm() {
           </Step>
 
           <Step number={3} title="Payment">
-            <div className="flex items-start gap-3 border border-ink bg-paper p-4 sm:col-span-2">
+            <div className="flex items-start gap-3 rounded-2xl border border-ink bg-paper p-4 shadow-[inset_0_0_0_1px_var(--color-ink)] sm:col-span-2">
               <span className="mt-1 size-3.5 shrink-0 rounded-full border-4 border-ink" />
               <div>
                 <p className="font-semibold">Cash on delivery</p>
@@ -246,7 +247,7 @@ export function CheckoutForm() {
           </Step>
 
           {(failure || rates.error) && (
-            <div role="alert" className="border-l-2 border-star bg-paper p-4 text-sm">
+            <div role="alert" className="rounded-2xl border border-star bg-paper p-4 text-sm">
               <p className="text-star">{failure || rates.error}</p>
               {failure ? (
                 <Link href="/cart" className="mt-1 inline-block underline underline-offset-4">
@@ -264,7 +265,7 @@ export function CheckoutForm() {
             {submitting
               ? "Placing your order…"
               : fee !== null
-                ? `Place order · ${formatDZD(subtotal + fee)}`
+                ? <>Place order · <Tick>{formatDZD(subtotal + fee)}</Tick></>
                 : "Place order"}
           </button>
         </form>
@@ -282,7 +283,7 @@ function Step({ number, title, children }: { number: number; title: string; chil
         <span className="grid size-7 place-items-center rounded-full bg-ink text-xs font-semibold text-chalk">
           {number}
         </span>
-        <span className="font-display text-2xl">{title}</span>
+        <span className="font-display font-semibold tracking-tight text-2xl">{title}</span>
       </legend>
       <div className="grid gap-4 sm:grid-cols-2">{children}</div>
     </fieldset>
@@ -291,7 +292,7 @@ function Step({ number, title, children }: { number: number; title: string; chil
 
 function Summary({ items, subtotal }: { items: CartItem[]; subtotal: number }) {
   return (
-    <aside aria-label="Order summary" className="order-first bg-paper p-5 sm:p-6 lg:order-none lg:sticky lg:top-6">
+    <aside aria-label="Order summary" className="order-first rounded-2xl bg-paper p-5 sm:p-6 lg:order-none lg:sticky lg:top-6">
       <details className="group lg:hidden">
         <summary className="flex list-none justify-between text-sm font-semibold [&::-webkit-details-marker]:hidden">
           <span className="underline underline-offset-4">
@@ -306,7 +307,7 @@ function Summary({ items, subtotal }: { items: CartItem[]; subtotal: number }) {
         </div>
       </details>
       <div className="hidden lg:block">
-        <h2 className="mb-2 font-display text-2xl">Your order</h2>
+        <h2 className="mb-2 font-display font-semibold tracking-tight text-2xl">Your order</h2>
         <SummaryLines items={items} />
         <Totals subtotal={subtotal} />
       </div>

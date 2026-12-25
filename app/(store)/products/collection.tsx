@@ -55,8 +55,8 @@ export function Collection() {
       scroll={false}
       aria-current={slug === value ? "page" : undefined}
       className={cn(
-        "shrink-0 border-b-2 py-3 text-sm transition-colors",
-        slug === value ? "border-ink font-semibold" : "border-transparent text-muted hover:text-ink",
+        "shrink-0 rounded-full px-5 py-2.5 text-sm font-medium transition-colors duration-300",
+        slug === value ? "bg-ink text-chalk" : "bg-sand hover:bg-line",
       )}
     >
       {label}
@@ -66,11 +66,13 @@ export function Collection() {
   return (
     <div className="wrap pb-24 pt-10 sm:pt-14">
       <header>
-        <h1 className="display text-4xl sm:text-6xl">{category?.name ?? "The collection"}</h1>
+        <h1 key={slug} className="display overflow-hidden pb-[0.12em] text-[clamp(2.6rem,9vw,8rem)]">
+          <span className="inline-block animate-line-up">{category?.name ?? "The collection"}</span>
+        </h1>
         {category?.description && <p className="mt-3 max-w-xl text-muted">{category.description}</p>}
       </header>
 
-      <nav aria-label="Categories" className="no-scrollbar mt-8 flex gap-7 overflow-x-auto border-b border-line">
+      <nav aria-label="Categories" className="no-scrollbar mt-8 flex gap-2 overflow-x-auto">
         {tab("", "All")}
         {tabs.map((c) => tab(c.slug, c.name))}
       </nav>

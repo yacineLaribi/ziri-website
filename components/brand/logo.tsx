@@ -2,7 +2,10 @@ import { cn } from "@/lib/utils"
 import { FOX_PATH, MARK_VIEWBOX, STAR_PATH } from "./paths"
 
 /** The fennec and guiding star. The fox follows `currentColor`; the star stays red. */
-export function Mark({ className, title }: { className?: string; title?: string }) {
+export function Mark({ className, title, draw }: { className?: string; title?: string; draw?: boolean }) {
+  // Drawn: each outline traces itself, then fills in.
+  const trace = (colour: string) =>
+    draw ? { pathLength: 1, stroke: colour, strokeWidth: 5, strokeDasharray: 1, className: "animate-draw" } : undefined
   return (
     <svg
       viewBox={MARK_VIEWBOX}
@@ -11,22 +14,22 @@ export function Mark({ className, title }: { className?: string; title?: string 
       aria-label={title}
       aria-hidden={title ? undefined : true}
     >
-      <path fill="currentColor" d={FOX_PATH} />
-      <path fill="var(--color-star)" d={STAR_PATH} />
+      <path fill="currentColor" d={FOX_PATH} {...trace("currentColor")} />
+      <path fill="var(--color-star)" d={STAR_PATH} {...trace("var(--color-star)")} />
     </svg>
   )
 }
 
 export function Wordmark({ className }: { className?: string }) {
   // The right margin cancels the trailing letter-space so the word centres optically.
-  return <span className={cn("font-display leading-none tracking-[0.42em] -mr-[0.42em]", className)}>ZIRI</span>
+  return <span className={cn("font-mark leading-none tracking-[0.42em] -mr-[0.42em]", className)}>ZIRI</span>
 }
 
 export function Logo({ layout = "row", className }: { layout?: "row" | "stacked"; className?: string }) {
   const stacked = layout === "stacked"
   return (
     <span
-      className={cn("inline-flex items-center text-gold", stacked ? "flex-col gap-4" : "gap-3", className)}
+      className={cn("inline-flex items-center text-gold transition-colors", stacked ? "flex-col gap-4" : "gap-3", className)}
       role="img"
       aria-label="Ziri"
     >

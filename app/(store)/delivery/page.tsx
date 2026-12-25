@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Reveal } from "@/components/motion"
 import { RateTable } from "./rate-table"
 
 export const metadata: Metadata = {
@@ -14,16 +15,18 @@ const steps = [
 
 export default function DeliveryPage() {
   return (
-    <div className="mx-auto max-w-4xl px-4 pb-24 pt-12 sm:px-6 sm:pt-16">
-      <h1 className="display text-4xl sm:text-6xl">Delivery &amp; payment</h1>
+    <div className="wrap pb-28 pt-12 sm:pt-16">
+      <h1 className="display overflow-hidden pb-[0.14em] text-[clamp(2.6rem,9vw,8rem)]">
+        <span className="inline-block animate-line-up">Delivery &amp; payment</span>
+      </h1>
 
-      <ol className="mt-10 grid gap-6 sm:grid-cols-3">
+      <ol className="mt-12 grid gap-8 sm:grid-cols-3">
         {steps.map(([title, body], i) => (
-          <li key={title} className="border-t-2 border-ink pt-4">
+          <Reveal as="li" key={title} delay={i * 90} className="border-t-2 border-ink pt-5">
             <span className="text-sm text-muted">{i + 1}</span>
-            <h2 className="mt-1 font-display text-2xl">{title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>
-          </li>
+            <h2 className="mt-1 font-display font-semibold tracking-tight text-2xl">{title}</h2>
+            <p className="mt-2 max-w-sm leading-relaxed text-muted">{body}</p>
+          </Reveal>
         ))}
       </ol>
 

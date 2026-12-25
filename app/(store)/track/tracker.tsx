@@ -52,7 +52,7 @@ export function Tracker() {
 
   return (
     <div className="mx-auto max-w-xl px-4 pb-24 pt-12 sm:pt-16">
-      <h1 className="display text-center text-4xl sm:text-5xl">Track your order</h1>
+      <h1 className="display text-center text-5xl sm:text-6xl">Track your order</h1>
       <p className="mt-3 text-center text-muted">Use the number from your confirmation and the phone you gave us.</p>
 
       <form
@@ -101,9 +101,9 @@ function Result({ order }: { order: TrackedOrder }) {
   const reached = ORDER_FLOW.indexOf(order.status)
 
   return (
-    <section aria-live="polite" className="mt-12 bg-paper p-6 animate-rise sm:p-8">
+    <section aria-live="polite" className="mt-12 rounded-2xl bg-paper p-6 animate-rise sm:p-8">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-5">
-        <h2 className="font-display text-2xl">{order.order_number.replace("#", "")}</h2>
+        <h2 className="font-display font-semibold tracking-tight text-2xl">{order.order_number.replace("#", "")}</h2>
         <p className="text-sm text-muted">Placed {formatDate(order.created_at)}</p>
       </div>
 
@@ -121,9 +121,10 @@ function Result({ order }: { order: TrackedOrder }) {
                 <div className="flex flex-col items-center">
                   <span
                     className={cn(
-                      "grid size-7 place-items-center rounded-full border",
+                      "grid size-7 animate-pop place-items-center rounded-full border",
                       done ? "border-ink bg-ink text-gold" : "border-line text-line",
                     )}
+                    style={{ animationDelay: `${i * 140}ms` }}
                   >
                     <Star className="size-2.5" />
                   </span>
@@ -158,7 +159,7 @@ function Result({ order }: { order: TrackedOrder }) {
         </div>
         <div className="flex items-baseline justify-between">
           <dt className="font-medium">Total, paid in cash</dt>
-          <dd className="font-display text-2xl tabular-nums">{formatDZD(order.total)}</dd>
+          <dd className="font-display font-semibold tracking-tight text-2xl tabular-nums">{formatDZD(order.total)}</dd>
         </div>
       </dl>
     </section>

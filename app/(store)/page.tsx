@@ -1,161 +1,134 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowRight, Banknote, MapPin, PackageSearch } from "lucide-react"
-import { Mark } from "@/components/brand/logo"
+import { ArrowRight } from "lucide-react"
+import { Mark, Star } from "@/components/brand/logo"
+import { Reveal, useProgress } from "@/components/motion"
+import { ColourStrips } from "@/components/store/colour-strips"
 import { DeliveryPicker } from "@/components/store/delivery-picker"
 import { ProductGrid, ProductGridSkeleton } from "@/components/store/product-card"
 import { LoadError } from "@/components/store/states"
 import { button } from "@/components/ui/button"
 import type { Category, Product } from "@/lib/api"
-import { BRAND } from "@/lib/brand"
-import { formatDZD, humanize, plural } from "@/lib/format"
+import { formatDZD, plural } from "@/lib/format"
 import { gallery, swatchSpec, variantImage } from "@/lib/product"
 import { useCatalog } from "@/lib/store"
+import { cn } from "@/lib/utils"
 
-const promises = [
-  { icon: Banknote, title: "Cash on delivery", body: "Pay when your order is in your hands." },
-  { icon: MapPin, title: "All 69 wilayas", body: "At home or at a pickup office, priced before you order." },
-  { icon: PackageSearch, title: "Order tracking", body: "Follow it with your order number and phone." },
+const heroPhotos = [
+  { colour: "navy", alt: "Man on a stool wearing the Ziri half-zip in navy with wide-leg trousers" },
+  { colour: "white", alt: "The same half-zip in white" },
+  { colour: "black", alt: "The same half-zip in black" },
 ]
 
+/** The half-zip inside a rising moon. Scrolling lets the moonlight fill the screen, then changes the colour. */
 function Hero() {
+  const ref = useProgress<HTMLElement>()
+
   return (
-    <section className="on-night bg-night text-chalk">
-      <div className="grid lg:min-h-[min(44rem,calc(100dvh-7.5rem))] lg:grid-cols-[5fr_7fr]">
-        <div className="zellij order-2 flex flex-col justify-center px-4 py-12 sm:px-6 lg:order-1 lg:py-16 lg:pl-[max(2.5rem,calc((100vw-1360px)/2+2.5rem))] lg:pr-10">
-          <p className="eyebrow flex items-center gap-3 text-gold">
-            Algerian clothing
-            <span lang="ar" dir="rtl" className="font-arabic text-lg tracking-normal">
-              {BRAND.arabic}
-            </span>
-          </p>
-          <h1 className="display mt-5 animate-rise text-[clamp(2.6rem,4.9vw,4.4rem)]">
-            Born under the <span className="block text-gold">Algerian moon</span>
+    <section
+      ref={ref}
+      data-night-hero
+      className="hero on-night relative -mt-[72px] h-[320svh] bg-night text-chalk motion-reduce:h-svh"
+    >
+      <div className="sticky top-0 h-svh min-h-[34rem] overflow-hidden">
+        <div className="absolute inset-0 animate-moonrise">
+          <div className="hero-crescent absolute rounded-full bg-gold" />
+          <div className="hero-moon absolute inset-0 bg-chalk text-ink">
+            <div className="hero-figure absolute bottom-0">
+              {heroPhotos.map(({ colour, alt }, i) => (
+                <img
+                  key={colour}
+                  src={`/images/hero-${colour}-1600.webp`}
+                  srcSet={`/images/hero-${colour}-900.webp 900w, /images/hero-${colour}-1600.webp 1600w`}
+                  sizes="(min-width: 64rem) 64vw, 145vw"
+                  alt={alt}
+                  fetchPriority={i === 0 ? "high" : "auto"}
+                  className={cn("absolute inset-0 size-full", i > 0 && `hero-layer-${i}`)}
+                />
+              ))}
+              {[1, 2].map((n) => (
+                <div
+                  key={n}
+                  className={cn(
+                    "absolute inset-y-0 w-[5px] bg-[linear-gradient(90deg,var(--color-emerald)_0_2px,var(--color-star)_2px_3px,var(--color-emerald)_3px)]",
+                    `hero-seam-${n}`,
+                  )}
+                />
+              ))}
+            </div>
+            <div className="hero-caption wrap absolute inset-x-0 top-0 pt-24 lg:inset-y-0 lg:flex lg:flex-col lg:justify-center lg:pt-0">
+              <p className="display max-w-[11em] text-[clamp(1.9rem,8.2vw,3rem)] lg:max-w-[8.5em] lg:text-[clamp(2.75rem,4vw,4.75rem)]">
+                The stitch and the star of home, made to be worn every day.
+              </p>
+              <p className="mt-5 flex gap-5 text-lg font-semibold lg:mt-10 lg:text-xl">
+                <span className="hero-navy">Navy</span>
+                <span className="hero-white">White</span>
+                <span className="hero-black">Black</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="hero-title wrap pointer-events-none absolute inset-x-0 bottom-0 pb-10 sm:pb-14 lg:top-0 lg:flex lg:flex-col lg:justify-center lg:pb-0">
+          <h1 className="display text-[clamp(2.9rem,13vw,5rem)] leading-[0.92] lg:text-[clamp(3.75rem,6.9vw,6.5rem)]">
+            {["Born under", "the Algerian", "moon"].map((line, i) => (
+              <span key={line} className="-mb-[0.14em] block overflow-hidden pb-[0.14em]">
+                <span className="inline-block animate-line-up" style={{ animationDelay: `${150 + i * 110}ms` }}>
+                  {line}
+                  {i === 2 && <Star className="ml-[0.18em] inline-block size-[0.42em] text-star" />}
+                </span>
+              </span>
+            ))}
           </h1>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-moon">
-            The script, the stitch and the star of home, made to be worn every day.
-          </p>
-          <div className="mt-9 flex flex-wrap gap-3">
+          <div className="pointer-events-auto mt-8 w-fit animate-rise" style={{ animationDelay: "550ms" }}>
             <Link href="/products" className={button({ variant: "gold", size: "lg" })}>
               Shop the collection
             </Link>
-            <a href="#story" className={button({ variant: "outline-night", size: "lg" })}>
-              Our mark
-            </a>
           </div>
         </div>
-        <div className="order-1 grid grid-cols-2 gap-px lg:order-2">
-          {[
-            { src: "/images/campaign-front.jpg", alt: "Ziri ivory tee with Algeria written in green calligraphy" },
-            { src: "/images/campaign-back.jpg", alt: "Back of the tee, showing a column of Amazigh-style embroidery" },
-          ].map((photo) => (
-            <div key={photo.src} className="relative h-[46vh] min-h-72 lg:h-auto">
-              <img src={photo.src} alt={photo.alt} className="absolute inset-0 size-full object-cover" />
-            </div>
-          ))}
-        </div>
       </div>
     </section>
   )
 }
 
-function Heading({ title, href, link }: { title: string; href?: string; link?: string }) {
-  return (
-    <div className="mb-8 flex items-end justify-between gap-4">
-      <h2 className="display text-3xl sm:text-4xl">{title}</h2>
-      {href && (
-        <Link href={href} className="flex shrink-0 items-center gap-2 text-sm underline-offset-4 hover:underline">
-          {link} <ArrowRight className="size-4" />
-        </Link>
-      )}
-    </div>
-  )
-}
-
-function Categories({ categories }: { categories: Category[] }) {
-  const stocked = categories.filter((c) => c.product_count > 0 || c.image)
-  if (!stocked.length) return null
-  return (
-    <section className="wrap py-16 sm:py-20">
-      <Heading title="Shop by category" />
-      <ul className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0">
-        {stocked.map((category) => (
-          <li key={category.id} className="w-[72%] shrink-0 snap-start sm:w-auto">
-            <Link href={`/products?category=${category.slug}`} className="group relative block overflow-hidden bg-night">
-              <div className="aspect-[4/5]">
-                {category.image ? (
-                  <img
-                    src={category.image}
-                    alt=""
-                    loading="lazy"
-                    className="size-full object-cover transition duration-700 group-hover:scale-[1.04]"
-                  />
-                ) : (
-                  <Mark className="mx-auto h-full w-1/3 text-gold/40" />
-                )}
-              </div>
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-night via-night/70 to-transparent p-5 pt-20 text-chalk">
-                <h3 className="font-display text-2xl">{category.name}</h3>
-                <p className="mt-1 flex items-center justify-between text-[13px] text-moon">
-                  {category.product_count ? plural(category.product_count, "piece") : "Coming soon"}
-                  <ArrowRight className="size-4 text-gold transition-transform group-hover:translate-x-1" />
-                </p>
-              </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
-/** A young catalogue deserves a full-width feature rather than a mostly empty grid. */
+/** For a piece without a photo per colour. */
 function Spotlight({ product }: { product: Product }) {
-  const spec = swatchSpec(product)
-  const variants = spec
-    ? product.specifications[spec].map((value) => ({ value, image: variantImage(product, spec, value) }))
-    : []
-
   return (
-    <article className="grid overflow-hidden bg-paper md:grid-cols-2">
-      <Link href={`/product/${product.slug}`} className="block aspect-[4/5] bg-sand md:aspect-auto md:min-h-[36rem]">
-        <img src={gallery(product)[0]} alt={product.name} loading="lazy" className="size-full object-cover" />
-      </Link>
-      <div className="flex flex-col justify-center p-7 sm:p-12">
-        <p className="eyebrow text-gold-deep">{product.category_name}</p>
-        <h3 className="display mt-4 text-4xl sm:text-5xl">{product.name}</h3>
-        <p className="mt-4 text-xl tabular-nums">{formatDZD(product.price)}</p>
-        {variants.length > 1 && (
-          <>
-            <p className="mt-8 text-sm text-muted">{plural(variants.length, "colour")}</p>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {variants.map(
-                ({ value, image }) =>
-                  image && (
-                    <li key={value}>
-                      <img
-                        src={image}
-                        alt={humanize(value)}
-                        title={humanize(value)}
-                        loading="lazy"
-                        className="size-14 bg-sand object-cover"
-                      />
-                    </li>
-                  ),
-              )}
-            </ul>
-          </>
-        )}
-        <Link href={`/product/${product.slug}`} className={button({ size: "lg", className: "mt-9 self-start" })}>
+    <article className="grid items-end gap-8 lg:grid-cols-[7fr_5fr] lg:gap-0">
+      <Reveal effect="wipe">
+        <Link href={`/product/${product.slug}`} className="block aspect-[4/5] bg-sand lg:aspect-auto lg:h-[86svh]">
+          <img src={gallery(product)[0]} alt={product.name} loading="lazy" className="size-full object-cover" />
+        </Link>
+      </Reveal>
+      <Reveal className="px-4 sm:px-6 lg:p-14">
+        <h3 className="display text-5xl sm:text-6xl">{product.name}</h3>
+        <p className="mt-4 text-lg tabular-nums text-muted">{formatDZD(product.price)}</p>
+        <Link href={`/product/${product.slug}`} className={button({ size: "lg", className: "mt-8" })}>
           View the piece
         </Link>
-      </div>
+      </Reveal>
     </article>
   )
 }
 
-function Featured() {
+/** A young catalogue deserves full-width features rather than a mostly empty grid. */
+function Feature({ product }: { product: Product }) {
+  const spec = swatchSpec(product)
+  const variants = spec
+    ? product.specifications[spec].flatMap((value) => {
+        const image = variantImage(product, spec, value)
+        return image ? [{ value, image }] : []
+      })
+    : []
+  return spec && variants.length > 2 ? (
+    <ColourStrips product={product} spec={spec} variants={variants} />
+  ) : (
+    <Spotlight product={product} />
+  )
+}
+
+function Pieces() {
   const { data, error, reload } = useCatalog()
   if (error && !data) return <LoadError message={error} retry={reload} />
 
@@ -164,57 +137,136 @@ function Featured() {
   const shown = (featured.length ? featured : products).slice(0, 8)
   if (data && !shown.length) return null
 
+  if (data && shown.length < 3) {
+    return (
+      <section aria-label="Featured pieces" className="space-y-24 pt-20 sm:pt-32">
+        {shown.map((p) => (
+          <Feature key={p.id} product={p} />
+        ))}
+      </section>
+    )
+  }
   return (
-    <section className="wrap py-16 sm:py-20">
-      <Heading title={featured.length ? "Featured pieces" : "Latest pieces"} href="/products" link="View all" />
-      {!data ? (
-        <ProductGridSkeleton count={4} />
-      ) : shown.length < 3 ? (
-        <div className="space-y-6">
-          {shown.map((p) => (
-            <Spotlight key={p.id} product={p} />
-          ))}
-        </div>
+    <section className="wrap pt-20 sm:pt-32">
+      <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-4">
+        <h2 className="display text-5xl sm:text-7xl">{featured.length ? "Featured" : "Latest"}</h2>
+        <Link href="/products" className={button({ variant: "outline" })}>
+          View all
+        </Link>
+      </Reveal>
+      {data ? <ProductGrid products={shown} /> : <ProductGridSkeleton count={4} />}
+    </section>
+  )
+}
+
+function CategoryTile({ category }: { category: Category }) {
+  const ref = useProgress<HTMLAnchorElement>("across")
+  return (
+    <Link
+      ref={ref}
+      href={`/products?category=${category.slug}`}
+      className="on-night group relative block h-[78svh] min-h-[28rem] overflow-hidden bg-night text-chalk"
+    >
+      {category.image ? (
+        <img
+          src={category.image}
+          alt=""
+          loading="lazy"
+          className="absolute inset-x-0 -top-[8%] h-[116%] w-full object-cover object-top transition-[scale] duration-1000 ease-out-soft group-hover:scale-105"
+          style={{ transform: "translateY(calc((var(--p, 0.5) - 0.5) * 12%))" }}
+        />
       ) : (
-        <ProductGrid products={shown} />
+        <Mark className="absolute inset-0 m-auto h-1/3 text-gold" />
       )}
+      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-gradient-to-t from-night/90 to-transparent p-5 pt-40 sm:p-8 sm:pt-40">
+        <div>
+          <h3 className="display text-5xl sm:text-6xl">{category.name}</h3>
+          <p className="mt-2 text-chalk/80">
+            {category.product_count ? plural(category.product_count, "piece") : "Coming soon"}
+          </p>
+        </div>
+        <span className="grid size-14 shrink-0 place-items-center rounded-full border border-chalk/40 transition-colors duration-500 group-hover:border-chalk group-hover:bg-chalk group-hover:text-night">
+          <ArrowRight className="size-5 transition-transform duration-500 ease-out-soft group-hover:-rotate-45" />
+        </span>
+      </div>
+    </Link>
+  )
+}
+
+function Categories({ categories }: { categories: Category[] }) {
+  const stocked = categories.filter((c) => c.product_count > 0 || c.image)
+  if (!stocked.length) return null
+  return (
+    <section aria-label="Shop by category" className="pt-20 sm:pt-32">
+      <ul className={cn("grid gap-[3px]", stocked.length > 1 && "sm:grid-cols-2", stocked.length > 2 && "lg:grid-cols-3")}>
+        {stocked.map((category, i) => (
+          <Reveal as="li" effect="wipe" key={category.id} delay={i * 120}>
+            <CategoryTile category={category} />
+          </Reveal>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+const promises = [
+  ["Pay in cash", "Pay when your order is in your hands. No card, no account."],
+  ["Home or office pickup", "In all 69 wilayas, with both prices shown before you order."],
+  ["Follow your order", "Your order number and phone are all you need."],
+]
+
+function Delivery() {
+  return (
+    <section className="wrap grid gap-x-20 gap-y-14 py-24 sm:py-36 lg:grid-cols-2">
+      <Reveal>
+        <h2 className="display text-5xl sm:text-6xl">What does delivery cost where you are?</h2>
+        <div className="mt-10 max-w-xl">
+          <DeliveryPicker id="home-wilaya" large />
+        </div>
+        <Link href="/delivery" className="mt-6 inline-block text-sm underline underline-offset-4">
+          See every wilaya
+        </Link>
+      </Reveal>
+      <ul className="self-end">
+        {promises.map(([title, body], i) => (
+          <Reveal as="li" key={title} delay={i * 90} className="border-t border-ink/15 py-7">
+            <h3 className="font-display text-2xl font-semibold tracking-tight">{title}</h3>
+            <p className="mt-1.5 text-muted">{body}</p>
+          </Reveal>
+        ))}
+      </ul>
     </section>
   )
 }
 
 const marks = [
-  {
-    title: "The fennec",
-    body: "Algeria's national animal: small, alert and at home in the desert after dark.",
-  },
-  { title: "The star", body: "One red, four-pointed star between its ears. The light you find your way by." },
-  { title: "The stitch", body: "Lozenges from Amazigh geometry, in the green and red we carry everywhere." },
+  ["The fennec", "Algeria's national animal: small, alert and at home in the desert after dark."],
+  ["The star", "One red, four-pointed star between its ears. The light you find your way by."],
+  ["The stitch", "Lozenges from Amazigh geometry, in the green and red we carry everywhere."],
 ]
 
 function Story() {
   return (
-    <section id="story" className="on-night zellij scroll-mt-20 bg-night text-chalk">
-      <div className="wrap grid items-center gap-12 py-16 sm:py-24 lg:grid-cols-2 lg:gap-20">
+    <section id="story" className="on-night grid bg-night text-chalk lg:grid-cols-2">
+      <Reveal effect="wipe" className="lg:sticky lg:top-0 lg:h-svh">
         <img
           src="/images/poster-night.jpg"
           alt="Ziri campaign at night: a dark tailored outfit beside a Ziri shopping bag"
           loading="lazy"
-          className="mx-auto w-full max-w-lg"
+          className="size-full object-cover"
         />
-        <div>
-          <p className="eyebrow text-gold">The mark</p>
-          <h2 className="display mt-4 text-4xl sm:text-5xl">A fennec, a star and a night sky</h2>
-          <dl className="mt-10 space-y-7">
-            {marks.map((item) => (
-              <div key={item.title} className="border-t border-chalk/15 pt-5">
-                <dt className="font-display text-2xl text-gold">{item.title}</dt>
-                <dd className="mt-2 max-w-md text-moon">{item.body}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+      </Reveal>
+      <div className="px-4 py-20 sm:px-6 lg:px-16 lg:py-[22svh]">
+        <h2 className="display text-5xl sm:text-6xl xl:text-7xl">A fennec, a star and a night sky</h2>
+        <dl className="mt-16 lg:mt-[22svh]">
+          {marks.map(([title, body]) => (
+            <Reveal key={title} className="border-t border-chalk/20 py-10 lg:min-h-[34svh]">
+              <dt className="display text-4xl text-gold sm:text-5xl">{title}</dt>
+              <dd className="mt-4 max-w-md text-lg text-moon">{body}</dd>
+            </Reveal>
+          ))}
+        </dl>
       </div>
-      <div className="band-night opacity-80" />
     </section>
   )
 }
@@ -225,47 +277,10 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <ul className="grid border-b border-line bg-paper md:grid-cols-3 md:divide-x md:divide-line">
-        {promises.map(({ icon: Icon, title, body }) => (
-          <li key={title} className="flex items-center gap-4 px-6 py-5 md:justify-center">
-            <Icon className="size-6 shrink-0 text-gold-deep" strokeWidth={1.5} />
-            <div>
-              <h2 className="text-sm font-semibold">{title}</h2>
-              <p className="text-[13px] text-muted">{body}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-
+      <Pieces />
       <Categories categories={data?.categories ?? []} />
-      <Featured />
+      <Delivery />
       <Story />
-
-      <section className="wrap grid items-center gap-8 py-16 sm:py-24 md:grid-cols-2 md:gap-20">
-        <div>
-          <h2 className="display text-4xl">What does delivery cost where you are?</h2>
-          <p className="mt-4 max-w-md text-muted">
-            From Alger to Tamanrasset. Choose your wilaya and we remember it for checkout.
-          </p>
-          <Link href="/delivery" className="mt-5 inline-block text-sm underline underline-offset-4">
-            See every wilaya
-          </Link>
-        </div>
-        <DeliveryPicker id="home-wilaya" large />
-      </section>
-
-      <section className="border-t border-line px-4 py-16 text-center">
-        <div className="band-light mx-auto max-w-xs" />
-        <h2 className="display mt-6 text-3xl">See the next drop first</h2>
-        <a
-          href={BRAND.instagramUrl}
-          target="_blank"
-          rel="noreferrer"
-          className={button({ variant: "outline", className: "mt-6" })}
-        >
-          Follow {BRAND.instagramHandle}
-        </a>
-      </section>
     </>
   )
 }

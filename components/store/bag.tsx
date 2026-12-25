@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { Star } from "@/components/brand/logo"
+import { Tick } from "@/components/motion"
 import { button } from "@/components/ui/button"
 import { Drawer } from "@/components/ui/drawer"
 import { CartItem, MAX_QUANTITY, removeFromCart, setQuantity, useCart } from "@/lib/cart"
@@ -14,7 +15,7 @@ export function BagLines({ items, onNavigate }: { items: CartItem[]; onNavigate?
   return (
     <ul className="divide-y divide-line">
       {items.map((item) => (
-        <li key={item.id} className="flex gap-4 py-5">
+        <li key={item.id} className="flex animate-rise gap-4 py-5">
           <Link href={`/product/${item.slug}`} onClick={onNavigate} className="shrink-0">
             <img src={item.image || FALLBACK_IMAGE} alt={item.name} className="h-28 w-22 bg-sand object-cover" />
           </Link>
@@ -59,11 +60,11 @@ export function Totals({ subtotal }: { subtotal: number }) {
       <div className="flex justify-between">
         <dt className="text-muted">{delivery === "desk" ? "Office pickup" : "Delivery"}
           {selected && `${delivery === "desk" ? " in" : " to"} ${selected.name}`}</dt>
-        <dd className="tabular-nums">{fee !== null ? formatDZD(fee) : "Set at checkout"}</dd>
+        <dd className="tabular-nums"><Tick>{fee !== null ? formatDZD(fee) : "Set at checkout"}</Tick></dd>
       </div>
       <div className="flex items-baseline justify-between border-t border-line pt-3">
         <dt className="font-medium">{selected ? "Total" : "Total before delivery"}</dt>
-        <dd className="font-display text-2xl tabular-nums">{formatDZD(subtotal + (fee ?? 0))}</dd>
+        <dd className="font-display font-semibold tracking-tight text-2xl tabular-nums"><Tick>{formatDZD(subtotal + (fee ?? 0))}</Tick></dd>
       </div>
     </dl>
   )

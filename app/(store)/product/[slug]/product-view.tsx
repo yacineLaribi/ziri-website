@@ -35,12 +35,15 @@ export function ProductView({ slug }: { slug: string }) {
   )
 }
 
-/** Preselect only options with a single value; colour and size are the customer's call. */
+/** Preselect options with a single value, and any named in the link (?Colorway=NavyBlue). The rest is the customer's call. */
 function initialChoice(product: Product) {
+  // Runs in the browser only: the catalogue is never part of the server-rendered page.
+  const linked = new URLSearchParams(window.location.search)
   return Object.fromEntries(
-    Object.entries(product.specifications || {})
-      .filter(([, values]) => values.length === 1)
-      .map(([name, values]) => [name, values[0]]),
+    Object.entries(product.specifications || {}).flatMap(([name, values]) => {
+      const value = values.length === 1 ? values[0] : linked.get(name)
+      return value && values.includes(value) ? [[name, value]] : []
+    }),
   )
 }
 
@@ -57,7 +60,7 @@ function Details({ product, catalogue }: { product: Product; catalogue: Product[
   const router = useRouter()
   const { items } = useCart()
   const [choice, setChoice] = useState(() => initialChoice(product))
-  const [image, setImage] = useState(() => gallery(product)[0])
+  const [image, setImage] = useState(() => chosenImage(product, choice))
   const [quantity, setQuantity] = useState(1)
   const [missing, setMissing] = useState("")
   const [showBar, setShowBar] = useState(false)
@@ -127,15 +130,15 @@ function Details({ product, catalogue }: { product: Product; catalogue: Product[
         </Link>
       </nav>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
         <div className="lg:sticky lg:top-24 lg:self-start">
           <Gallery images={images} active={image} onChange={setImage} alt={product.name} />
         </div>
 
-        <div className="max-w-xl space-y-8">
+        <div className="max-w-xl animate-rise space-y-9 lg:pt-4">
           <header>
-            {product.badge && <p className="eyebrow mb-3 text-star">{product.badge}</p>}
-            <h1 className="display text-4xl sm:text-5xl">{product.name}</h1>
+            {product.badge && <p className="mb-4 w-fit rounded-full bg-star px-3 py-1 text-xs font-semibold text-white">{product.badge}</p>}
+            <h1 className="display text-wrap text-[clamp(2.4rem,4vw,4rem)]">{product.name}</h1>
             <p className="mt-4 flex flex-wrap items-baseline gap-3 text-2xl tabular-nums">
               <span className={discount ? "text-star" : undefined}>{formatDZD(product.price)}</span>
               {discount > 0 && (
@@ -218,8 +221,8 @@ function Details({ product, catalogue }: { product: Product; catalogue: Product[
       </div>
 
       {related.length > 0 && (
-        <section className="mt-24">
-          <h2 className="display mb-8 text-3xl">You may also like</h2>
+        <section className="mt-28">
+          <h2 className="display mb-8 text-4xl sm:text-5xl">You may also like</h2>
           <ProductGrid products={related} />
         </section>
       )}
@@ -242,8 +245,8 @@ function Details({ product, catalogue }: { product: Product; catalogue: Product[
 
 function Disclosure({ title, open, children }: { title: string; open?: boolean; children: React.ReactNode }) {
   return (
-    <details open={open} className="group">
-      <summary className="flex list-none items-center justify-between py-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+    <details open={open} className="group [interpolate-size:allow-keywords] details-content:h-0 details-content:overflow-clip details-content:transition-[height,content-visibility] details-content:duration-500 details-content:ease-out-soft details-content:[transition-behavior:allow-discrete] open:details-content:h-auto">
+      <summary className="flex list-none items-center justify-between py-5 text-base font-semibold [&::-webkit-details-marker]:hidden">
         {title}
         <Plus className="size-4 transition-transform group-open:rotate-45" />
       </summary>

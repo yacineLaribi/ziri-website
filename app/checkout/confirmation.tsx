@@ -13,8 +13,8 @@ export function Confirmation({ order }: { order: Order }) {
 
   return (
     <div className="mx-auto max-w-lg px-4 py-14 text-center animate-rise">
-      <Mark className="mx-auto h-16 text-gold-deep" />
-      <h1 className="display mt-7 text-4xl">Thank you, {order.customer_name.split(" ")[0]}</h1>
+      <Mark draw className="mx-auto h-24 overflow-visible text-ink" />
+      <h1 className="display mt-8 text-5xl">Thank you, {order.customer_name.split(" ")[0]}</h1>
       <p className="mt-3 text-muted">Your order is in. Keep this number to follow it.</p>
 
       <button
@@ -25,14 +25,14 @@ export function Confirmation({ order }: { order: Order }) {
             () => {},
           )
         }
-        className="mx-auto mt-6 flex items-center gap-3 border border-dashed border-ink/30 bg-paper px-6 py-3 font-display text-2xl"
+        className="mx-auto mt-6 flex items-center gap-3 rounded-full border border-ink/20 bg-paper transition-colors hover:border-ink px-6 py-3 font-display font-semibold tracking-tight text-2xl"
       >
         {number}
         <Copy className="size-4 text-muted" />
         <span className="sr-only">Copy order number</span>
       </button>
 
-      <div className="mt-8 bg-paper p-6 text-left text-sm">
+      <div className="mt-8 rounded-2xl bg-paper p-6 text-left text-sm">
         <ul className="divide-y divide-line">
           {order.items.map((item) => (
             <li key={item.id} className="flex justify-between gap-4 py-3 first:pt-0">
@@ -52,7 +52,7 @@ export function Confirmation({ order }: { order: Order }) {
           <span className="flex items-center gap-2 font-medium">
             <Check className="size-4 text-emerald" /> {order.delivery_type === "desk" ? "To pay at pickup" : "To pay on delivery"}
           </span>
-          <span className="font-display text-2xl tabular-nums">{formatDZD(order.total)}</span>
+          <span className="font-display font-semibold tracking-tight text-2xl tabular-nums">{formatDZD(order.total)}</span>
         </div>
       </div>
 

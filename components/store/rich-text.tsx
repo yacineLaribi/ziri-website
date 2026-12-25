@@ -46,7 +46,7 @@ export function RichText({ text }: { text: string }) {
     const heading = value.match(/^#{1,3} (.+)/)
     blocks.push(
       heading ? (
-        <h3 key={blocks.length} className="font-display text-lg text-ink">
+        <h3 key={blocks.length} className="font-display font-semibold tracking-tight text-lg text-ink">
           {inline(heading[1])}
         </h3>
       ) : (

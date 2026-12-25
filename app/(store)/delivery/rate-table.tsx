@@ -16,16 +16,16 @@ export function RateTable() {
   )
 
   return (
-    <section className="mt-20">
+    <section className="mt-24">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 className="display text-3xl">Price by wilaya</h2>
+        <h2 className="display text-4xl sm:text-5xl">Price by wilaya</h2>
         <Input
           type="search"
           aria-label="Find a wilaya"
           placeholder="Find your wilaya"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="sm:max-w-64"
+          className="rounded-full sm:max-w-72"
         />
       </div>
 
@@ -35,7 +35,7 @@ export function RateTable() {
         <Loader />
       ) : (
         <table className="mt-6 w-full text-[15px]">
-          <thead className="eyebrow border-b border-ink text-left text-muted">
+          <thead className="border-b border-ink text-left text-[13px] text-muted">
             <tr>
               <th className="w-14 py-3">No.</th>
               <th className="py-3">Wilaya</th>
@@ -45,7 +45,7 @@ export function RateTable() {
           </thead>
           <tbody className="divide-y divide-line">
             {rows.map((w) => (
-              <tr key={w.code}>
+              <tr key={w.code} className="transition-colors hover:bg-paper">
                 <td className="py-3 tabular-nums text-muted">{String(w.code).padStart(2, "0")}</td>
                 <td className="py-3">
                   {w.name}

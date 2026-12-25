@@ -39,16 +39,16 @@ export function OptionGroup({ product, name, values, selected, missing, onSelect
               {swatches && image ? (
                 <span
                   className={cn(
-                    "block size-16 border p-0.5 peer-focus-visible:ring-2 peer-focus-visible:ring-gold-deep",
+                    "block h-20 w-16 overflow-hidden rounded-xl border-2 p-0.5 transition-colors duration-300 peer-focus-visible:ring-2 peer-focus-visible:ring-gold-deep",
                     active ? "border-ink" : "border-transparent hover:border-line",
                   )}
                 >
-                  <img src={image} alt={humanize(value)} className="size-full bg-sand object-cover" />
+                  <img src={image} alt={humanize(value)} className="size-full rounded-[9px] bg-sand object-cover transition-transform duration-500 ease-out-soft hover:scale-110" />
                 </span>
               ) : (
                 <span
                   className={cn(
-                    "grid h-11 min-w-14 place-items-center border px-4 text-sm transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-gold-deep",
+                    "grid h-12 min-w-16 place-items-center rounded-full border px-5 text-sm font-medium transition-colors duration-300 peer-focus-visible:ring-2 peer-focus-visible:ring-gold-deep",
                     active ? "border-ink bg-ink text-chalk" : "border-line bg-paper hover:border-ink",
                     missing && "border-star",
                   )}

@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useState } from "react"
-import { Logo } from "@/components/brand/logo"
+import { Mark } from "@/components/brand/logo"
 import { button } from "@/components/ui/button"
 import { Field, Input } from "@/components/ui/field"
 import { setToken } from "@/lib/admin"
@@ -34,10 +34,9 @@ export function Login({ onSignIn }: { onSignIn: (username: string) => void }) {
 
   return (
     <main className="grid min-h-dvh lg:grid-cols-2">
-      <div className="on-night zellij hidden flex-col items-center justify-center bg-night text-chalk lg:flex">
-        <Logo layout="stacked" />
-        <p className="mt-8 font-display text-2xl">Born under the Algerian moon</p>
-        <div className="band-night mt-8 w-64" />
+      <div className="on-night hidden flex-col items-center justify-center bg-night text-chalk lg:flex">
+        <Mark draw className="h-40 overflow-visible text-gold" />
+        <p className="mt-10 font-display font-semibold tracking-tight text-2xl">Born under the Algerian moon</p>
       </div>
       <div className="flex flex-col items-center justify-center px-6 py-12">
         <form onSubmit={submit} className="w-full max-w-sm space-y-5">

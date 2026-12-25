@@ -24,7 +24,7 @@ export function ChipInput({ id, label, values, onChange, placeholder }: Props) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 rounded-[3px] border border-line bg-paper p-1.5 focus-within:border-ink focus-within:ring-1 focus-within:ring-ink">
+    <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-line bg-paper p-1.5 focus-within:border-ink focus-within:ring-1 focus-within:ring-ink">
       {values.map((value) => (
         <span key={value} className="flex items-center gap-1 rounded bg-sand py-1 pl-2.5 pr-1 text-sm">
           {value}

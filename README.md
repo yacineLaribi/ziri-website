@@ -57,6 +57,7 @@ components/
   store/            Storefront pieces
   admin/            Atelier pieces
   ui/               Buttons, fields, drawers, dialogs
+  motion.tsx        Scroll reveals, scroll progress, rolling numbers
 lib/                API client and types, bag, formatting, shared state
 public/brand/       Downloadable marks, stitch bands, image placeholder
 backend/store/
@@ -71,6 +72,8 @@ backend/data/       Delivery price per wilaya (CSV)
 ## Visual identity
 
 Colours, type and the stitch motif are defined as tokens in `app/globals.css`, and shown with usage rules at `/admin/brand`. Gold is for dark grounds only; on light grounds use deep gold. Change a token there instead of hard-coding a hex value.
+
+Animations are plain CSS driven by the helpers in `components/motion.tsx`. They switch off for visitors who ask their device for reduced motion, and content stays visible without JavaScript.
 
 ## API
 

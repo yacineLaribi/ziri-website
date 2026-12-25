@@ -38,7 +38,7 @@ export default function CategoriesPage() {
                 <img src={category.image || FALLBACK_IMAGE} alt="" className="h-36 w-full bg-sand object-cover" />
                 <span className="block p-4">
                   <span className="flex items-baseline justify-between gap-2">
-                    <span className="font-display text-xl">{category.name}</span>
+                    <span className="font-display font-semibold tracking-tight text-xl">{category.name}</span>
                     <span className="text-xs text-muted">{plural(category.product_count, "product")}</span>
                   </span>
                   {category.specifications_schema.map((field) => (

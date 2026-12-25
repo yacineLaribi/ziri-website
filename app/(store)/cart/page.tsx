@@ -25,14 +25,14 @@ export default function CartPage() {
 
   return (
     <div className="wrap pb-24 pt-10 sm:pt-14">
-      <h1 className="display text-4xl sm:text-5xl">Your bag</h1>
+      <h1 className="display text-5xl sm:text-7xl">Your bag</h1>
       <p className="mt-2 text-muted">{plural(count, "piece")}</p>
 
       <div className="mt-8 grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16">
         <div className="border-y border-line">
           <BagLines items={items} />
         </div>
-        <aside className="space-y-5 bg-paper p-6 lg:sticky lg:top-28">
+        <aside className="space-y-5 rounded-2xl bg-paper p-6 lg:sticky lg:top-28">
           <DeliveryPicker id="bag-wilaya" />
           <Totals subtotal={subtotal} />
           <Link href="/checkout" className={button({ size: "lg", className: "w-full" })}>

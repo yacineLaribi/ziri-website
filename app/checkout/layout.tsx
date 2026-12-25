@@ -8,16 +8,16 @@ import { BagSync } from "@/components/store/bag-sync"
 export default function CheckoutLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="on-night bg-night">
+      <header>
         <div className="wrap flex h-16 items-center justify-between">
-          <Link href="/cart" className="flex items-center gap-2 text-sm text-chalk hover:text-gold">
+          <Link href="/cart" className="flex items-center gap-2 text-sm font-medium hover:underline">
             <ArrowLeft className="size-4" />
             Bag
           </Link>
           <Link href="/">
-            <Logo />
+            <Logo className="text-ink" />
           </Link>
-          <span className="w-12 text-right text-xs text-moon">COD</span>
+          <span className="w-14" />
         </div>
         <div className="trim" />
       </header>

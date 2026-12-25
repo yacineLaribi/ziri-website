@@ -1,14 +1,16 @@
 "use client"
 
 import Link from "next/link"
-import { Logo } from "@/components/brand/logo"
+import { Mark } from "@/components/brand/logo"
+import { Reveal } from "@/components/motion"
+import { button } from "@/components/ui/button"
 import { BRAND } from "@/lib/brand"
 import { useCatalog } from "@/lib/store"
 
 function Column({ title, links }: { title: string; links: { href: string; label: string }[] }) {
   return (
     <div>
-      <h2 className="eyebrow text-gold">{title}</h2>
+      <h2 className="text-sm font-semibold">{title}</h2>
       <ul className="mt-5 space-y-3 text-sm">
         {links.map((link) => (
           <li key={link.href}>
@@ -32,16 +34,19 @@ export function Footer() {
   const categories = useCatalog().data?.categories.filter((c) => c.product_count > 0) ?? []
 
   return (
-    <footer className="on-night zellij mt-auto bg-night text-chalk">
-      <div className="band-night" />
-      <div className="wrap grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div>
-          <Logo layout="stacked" className="items-start" />
-          <p className="mt-6 font-display text-xl">{BRAND.tagline}</p>
-          <p lang="ar" dir="rtl" className="mt-1 text-left font-arabic text-2xl text-gold">
-            {BRAND.arabic}
-          </p>
-        </div>
+    <footer className="on-night mt-auto overflow-hidden bg-night text-chalk">
+      <div className="wrap grid gap-x-10 gap-y-14 pb-16 pt-20 sm:pt-28 md:grid-cols-3 lg:grid-cols-[2.4fr_1fr_1fr_1fr]">
+        <Reveal className="md:col-span-3 lg:col-span-1">
+          <h2 className="display max-w-md text-4xl sm:text-5xl">See the next drop first</h2>
+          <a
+            href={BRAND.instagramUrl}
+            target="_blank"
+            rel="noreferrer"
+            className={button({ variant: "outline-night", size: "lg", className: "mt-8" })}
+          >
+            Follow {BRAND.instagramHandle}
+          </a>
+        </Reveal>
         <Column
           title="Shop"
           links={[
@@ -59,8 +64,15 @@ export function Footer() {
         />
         <Column title="Follow" links={[{ href: BRAND.instagramUrl, label: "Instagram" }]} />
       </div>
-      <div className="wrap flex flex-wrap justify-between gap-3 border-t border-chalk/10 py-6 pr-20 text-xs text-moon md:pr-28">
-        <p>© {new Date().getFullYear()} Ziri. Algeria.</p>
+      <Reveal effect="wipe" className="wrap flex items-end justify-between gap-6 text-gold" aria-hidden="true">
+        <span className="font-mark text-[27vw] leading-[0.78] tracking-[0.02em] 2xl:text-[26rem]">ZIRI</span>
+        <Mark className="mb-[1vw] h-[19vw] 2xl:h-72" />
+      </Reveal>
+      <div className="trim mt-8" />
+      <div className="wrap flex flex-wrap justify-between gap-3 py-6 pr-20 text-xs text-moon md:pr-28">
+        <p>
+          © {new Date().getFullYear()} Ziri. {BRAND.tagline}.
+        </p>
         <Link href="/admin" className="hover:text-chalk">
           Team sign in
         </Link>

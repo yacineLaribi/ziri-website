@@ -1,5 +1,6 @@
 "use client"
 
+import { Tick } from "@/components/motion"
 import { Select } from "@/components/ui/field"
 import { formatDZD } from "@/lib/format"
 import { setDeliveryType, setWilayaCode, useWilayaChoice } from "@/lib/store"
@@ -22,7 +23,7 @@ export function DeliveryChoice({ name, large }: { name: string; large?: boolean 
   ] as const
 
   return (
-    <fieldset>
+    <fieldset className="animate-rise">
       <legend className="sr-only">Delivery type</legend>
       <div className="grid gap-2 sm:grid-cols-2">
         {options.map(({ type, label, hint, price }) => {
@@ -31,7 +32,7 @@ export function DeliveryChoice({ name, large }: { name: string; large?: boolean 
             <label
               key={type}
               className={cn(
-                "flex items-start gap-3 border border-line bg-paper p-3.5 transition-colors has-checked:border-ink has-focus-visible:ring-2 has-focus-visible:ring-ink",
+                "flex items-start gap-3 rounded-2xl border border-line bg-paper p-4 transition-[border-color,box-shadow] duration-300 has-checked:border-ink has-checked:shadow-[inset_0_0_0_1px_var(--color-ink)] has-focus-visible:ring-2 has-focus-visible:ring-ink",
                 price === null ? "text-muted" : "cursor-pointer hover:border-ink/35",
               )}
             >
@@ -48,8 +49,8 @@ export function DeliveryChoice({ name, large }: { name: string; large?: boolean 
                 <span className="block font-semibold">{label}</span>
                 <span className="block text-[13px] text-muted">{unavailable ? "Not available here" : hint}</span>
                 {price !== null && (
-                  <span className={cn("mt-1 block font-display tabular-nums", large ? "text-3xl" : "text-lg")}>
-                    {formatDZD(price)}
+                  <span className={cn("mt-1 block font-display font-semibold tracking-tight tabular-nums", large ? "text-3xl" : "text-lg")}>
+                    <Tick>{formatDZD(price)}</Tick>
                   </span>
                 )}
               </span>

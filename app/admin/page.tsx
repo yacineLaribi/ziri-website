@@ -12,7 +12,7 @@ function Stat({ label, value, note }: { label: string; value: string | number; n
   return (
     <Card>
       <p className="text-[13px] text-muted">{label}</p>
-      <p className="mt-2 font-display text-3xl tabular-nums">{value}</p>
+      <p className="mt-2 font-display font-semibold tracking-tight text-3xl tabular-nums">{value}</p>
       <p className="mt-1 text-xs text-muted">{note}</p>
     </Card>
   )

@@ -6,8 +6,8 @@ import { button } from "@/components/ui/button"
 export function Message({ title, body, children }: { title: string; body?: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-center px-6 py-20 text-center">
-      <Star className="size-6 text-star" />
-      <h2 className="display mt-5 text-3xl">{title}</h2>
+      <Star className="size-7 animate-twinkle text-star" />
+      <h2 className="display mt-6 text-4xl sm:text-5xl">{title}</h2>
       {body && <p className="mt-3 max-w-md text-muted">{body}</p>}
       {children && <div className="mt-7 flex flex-wrap justify-center gap-3">{children}</div>}
     </div>

@@ -236,7 +236,7 @@ export function ProductForm({ product }: { product?: Product }) {
                               )
                             }
                             className={cn(
-                              "h-9 min-w-11 rounded-[3px] border px-3 text-sm",
+                              "h-9 min-w-11 rounded-xl border px-3 text-sm",
                               on ? "border-ink bg-ink text-chalk" : "border-line hover:border-ink",
                             )}
                           >

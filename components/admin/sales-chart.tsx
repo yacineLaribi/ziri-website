@@ -34,7 +34,7 @@ export function SalesChart({ daily }: { daily: Stats["daily"] }) {
         </button>
       }
     >
-      <p className="font-display text-3xl tabular-nums">{formatDZD(shown ? shown.sales : total)}</p>
+      <p className="font-display font-semibold tracking-tight text-3xl tabular-nums">{formatDZD(shown ? shown.sales : total)}</p>
       <p className="mb-5 text-[13px] text-muted">
         {shown ? `${day(shown.date)} · ${plural(shown.orders, "order")}` : `${plural(orders, "order")}, delivery fees not included`}
       </p>

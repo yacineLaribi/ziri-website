@@ -12,6 +12,9 @@ interface Props {
 }
 
 export function Gallery({ images, active, onChange, alt }: Props) {
+  // The photo being replaced stays underneath while the new one wipes in.
+  const [shown, setShown] = useState({ current: active, previous: "" })
+  if (shown.current !== active) setShown({ current: active, previous: shown.current })
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null)
   const touchStart = useRef<number | null>(null)
   const index = Math.max(0, images.indexOf(active))
@@ -24,7 +27,7 @@ export function Gallery({ images, active, onChange, alt }: Props) {
     return { x: ((e.clientX - box.left) / box.width) * 100, y: ((e.clientY - box.top) / box.height) * 100 }
   }
   const arrow =
-    "absolute top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-chalk/90 text-ink shadow transition hover:bg-chalk"
+    "absolute top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-paper/90 text-ink transition duration-300 hover:bg-ink hover:text-chalk"
 
   return (
     <div className="flex flex-col-reverse gap-3 lg:flex-row">
@@ -64,11 +67,18 @@ export function Gallery({ images, active, onChange, alt }: Props) {
             if (images.length > 1 && Math.abs(distance) > 40) step(distance < 0 ? 1 : -1)
           }}
         >
+          {shown.previous && (
+            <img src={shown.previous} alt="" draggable={false} className="absolute inset-0 size-full object-cover" />
+          )}
           <img
+            key={active}
             src={active}
             alt={alt}
             draggable={false}
-            className="size-full object-cover transition-transform duration-200"
+            className={cn(
+              "relative size-full object-cover transition-transform duration-200",
+              shown.previous && "animate-wipe",
+            )}
             style={zoom ? { transform: "scale(2.2)", transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
           />
         </div>

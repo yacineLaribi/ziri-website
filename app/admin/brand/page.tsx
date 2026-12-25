@@ -7,10 +7,10 @@ import { Card, PageHeader } from "@/components/admin/ui"
 import { BRAND } from "@/lib/brand"
 
 const colours = [
-  { name: "Night", hex: "#100E0C", use: "Dark grounds: header, hero, story" },
-  { name: "Limestone", hex: "#F6F2EA", use: "Light ground for shopping" },
+  { name: "Night", hex: "#0A0C11", use: "Dark grounds: hero, story, footer" },
+  { name: "Moonlight", hex: "#F1F3F4", use: "Light ground for shopping" },
   { name: "Ziri gold", hex: "#C9A66A", use: "Logo and accents, on night only" },
-  { name: "Deep gold", hex: "#7D5E22", use: "Gold text on limestone" },
+  { name: "Deep gold", hex: "#76581D", use: "Gold text on moonlight" },
   { name: "Star red", hex: "#B11E2D", use: "The star, sales, warnings" },
   { name: "Trim green", hex: "#1E4D38", use: "Trim, confirmation" },
 ]
@@ -74,10 +74,12 @@ export default function BrandPage() {
 
         <div className="grid gap-4 lg:grid-cols-2">
           <Card title="Type">
-            <p className="font-display text-4xl">Marcellus</p>
-            <p className="mb-4 text-[13px] text-muted">Headlines and names. One weight; never fake a bold.</p>
-            <p className="text-2xl font-semibold">Instrument Sans</p>
+            <p className="display text-4xl">Archivo, wide</p>
+            <p className="mb-4 mt-1 text-[13px] text-muted">Headlines and names: semibold, 116% width, tight spacing.</p>
+            <p className="text-2xl font-semibold">Archivo</p>
             <p className="mb-4 text-[13px] text-muted">Text, buttons, prices and the dashboard.</p>
+            <p className="font-mark text-3xl tracking-[0.3em]">ZIRI</p>
+            <p className="mb-4 text-[13px] text-muted">Marcellus, for the wordmark only.</p>
             <p lang="ar" dir="rtl" className="text-left font-arabic text-4xl">
               {BRAND.arabic} · الجزائر
             </p>
@@ -101,7 +103,7 @@ export default function BrandPage() {
             <Mark className="h-14 text-gold" />
             <div>
               <Wordmark className="text-xl text-gold" />
-              <p className="mt-2 font-display text-2xl">{BRAND.tagline}</p>
+              <p className="mt-2 font-display font-semibold tracking-tight text-2xl">{BRAND.tagline}</p>
             </div>
           </div>
           <ul className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
