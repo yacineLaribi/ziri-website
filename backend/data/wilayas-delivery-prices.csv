@@ -48,11 +48,11 @@ code,name,name_ar,delivery_price,delivery_price_alt,inherits_from,desk_price,des
 47,Ghardaïa,غرداية,900,900,,550,Anderson
 48,Relizane,غليزان,800,800,,450,Anderson
 49,Timimoun,تيميمون,1300,1300,,800,Yalidine
-50,Bordj Badji Mokhtar,برج باجي مختار,1300,1300,,,
+50,Bordj Badji Mokhtar,برج باجي مختار,1300,1300,,600,
 51,Ouled Djellal,أولاد جلال,900,900,,550,Anderson
 52,Béni Abbès,بني عباس,900,900,,1000,ZR Express / Noest
 53,In Salah,عين صالح,1700,1700,,700,DHD / Anderson
-54,In Guezzam,عين قزام,1700,1700,,,
+54,In Guezzam,عين قزام,1700,1700,,700,
 55,Touggourt,تقرت,900,900,,550,Anderson
 56,Djanet,جانت,1700,1700,,1350,Yalidine
 57,El M'Ghair,المغير,900,900,,600,Yalidine / Anderson

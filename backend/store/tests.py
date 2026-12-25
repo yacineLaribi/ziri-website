@@ -1,5 +1,6 @@
 import json
 import tempfile
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
@@ -137,9 +138,14 @@ class OrderTests(ApiTestCase):
         self.assertEqual((order["delivery_type"], order["shipping_fee"], order["carrier"]), ("home", 700, ""))
         self.assertEqual(self.place(address="").status_code, 400)
 
+    def test_every_wilaya_offers_home_delivery_and_office_pickup(self):
+        self.assertEqual(sorted(WILAYAS), list(range(1, 70)))
+        for code, wilaya in WILAYAS.items():
+            self.assertTrue(wilaya["price"] and wilaya["desk_price"], code)
+
     def test_unavailable_delivery_types_are_rejected(self):
-        self.assertIsNone(WILAYAS[54]["desk_price"])
-        self.assertEqual(self.place(delivery_type="desk", wilaya_code=54).status_code, 400)
+        with patch.dict(WILAYAS[54], desk_price=None):
+            self.assertEqual(self.place(delivery_type="desk", wilaya_code=54).status_code, 400)
         self.assertEqual(self.place(delivery_type="drone").status_code, 400)
         self.assertEqual(Order.objects.count(), 0)
 
